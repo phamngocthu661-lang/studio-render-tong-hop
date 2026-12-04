@@ -1,0 +1,43 @@
+================================================================================
+   HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG — STUDIO RENDER GPU TỔNG HỢP (CỔNG 8899)
+================================================================================
+
+BƯỚC 1: GIẢI NÉN ĐÚNG CÁCH
+--------------------------------------------------------------------------------
+- Giải nén toàn bộ file "STUDIO_Render_GPU_Tong_Hop_Bo_Cai.zip" ra ổ đĩa còn
+  trống ít nhất 10 GB (Khuyên dùng ổ D:\ hoặc E:\, ví dụ: D:\STUDIO_RENDER_TONG_HOP).
+- Bộ cài đã đóng gói sẵn 100%:
+  + VOICEVOX DirectML GPU (Nhật Drama)
+  + OmniVoice CUDA AI Voice (Ông Già Mexico)
+  + FFmpeg / FFprobe + Kho_Green + Kho_Voice + Assets hiệu ứng đầy đủ.
+- Mẹo liên kết với App Viết Kịch Bản: Đặt 2 thư mục cùng cấp trên 1 ổ đĩa
+  (VD: D:\STUDIO_VIET_KICH_BAN và D:\STUDIO_RENDER_TONG_HOP) để nhận kịch bản
+  1-chạm trực tiếp và dùng chung 1 Key bản quyền.
+
+BƯỚC 2: CÀI ĐẶT MÔI TRƯỜNG LẦN ĐẦU (1-CLICK SETUP)
+--------------------------------------------------------------------------------
+- Bấm đúp vào file:  Cai_Dat_May_Moi.bat
+- Script sẽ tự động:
+  1. Gỡ chặn bảo mật file tải từ Internet (Windows Smart App Control).
+  2. Tự động tải & cài Python 3.11.9 nếu máy chưa có.
+  3. Tự động cài PyTorch CUDA + TorchVision + OmniVoice + Faster-Whisper.
+
+BƯỚC 3: MỞ ỨNG DỤNG & KÍCH HOẠT KEY DÙNG CHUNG
+--------------------------------------------------------------------------------
+- Từ các lần sau, bấm đúp vào:  Studio_Render_GPU.exe
+  (hoặc Chay_Render_Tong_Hop.bat).
+- Nếu đã kích hoạt Key ở App Viết Kịch Bản trên cùng máy, App Render sẽ tự mở
+  khóa mà không cần nhập lại Key.
+
+BƯỚC 4: CHỌN KÊNH & ĐỒNG BỘ STOCK TỰ ĐỘNG
+--------------------------------------------------------------------------------
+- 🇯🇵 Nhật Drama: Tự động khóa chuyên biệt VOICEVOX DirectML GPU, hiệu ứng sao
+  & phụ đề Nhật, không cần ảnh nền xanh.
+- 🇲🇽 Ông Già Mexico: Tự động chuyển OmniVoice CUDA, dựng 4 lớp + tách nền
+  DeepLabV3 + CapCut Karaoke.
+- Kho Video Stock (STOOK): Mọi lần tải & dùng video stock đều tự động kiểm tra
+  trước và đồng bộ gộp 2 chiều lên Cloud Note chung của kênh (chống trùng 100%).
+- Khi có bản cập nhật mới từ Admin: Bấm đúp Cap_Nhat_Nhanh.bat (hoặc bấm nút
+  cập nhật trên giao diện). Toàn bộ dữ liệu dự án, Kho_Green, Kho_Voice,
+  pretrained_models, VOICEVOX_ENGINE và link stock đều được bảo vệ an toàn.
+================================================================================

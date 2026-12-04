@@ -92,3 +92,8 @@
 - **Bảo vệ file dữ liệu & Kiểm thử ([`.gitignore`](file:///D:/STUDIO_RENDER_TONG_HOP/.gitignore), [`tests/test_unified_render.py`](file:///D:/STUDIO_RENDER_TONG_HOP/tests/test_unified_render.py)):**
   - Chặn `channels/*/used_stock_links.json`, `used_stocks_history.json`, `settings.json`, `custom_stock_links.txt` khỏi GitHub; bổ sung test cô lập hoàn toàn (`test_stock_cloud_check_before_download_and_sync_on_use`).
   - `code_ontology_guard.py verify`: **`PASS`** (`155/155` file Python) • `pytest tests/test_unified_render.py`: **6/6 PASSED**.
+
+## Cập nhật V3.1.6-UNIFIED — 04/12/2026: Đóng Gói Bộ Cài Khách Hàng Độc Lập (`STUDIO_Render_GPU_Tong_Hop_Bo_Cai.zip`)
+- **Trình cài đặt AI GPU & Tài nguyên đầy đủ ([`Cai_Dat_May_Moi.bat`](file:///D:/STUDIO_RENDER_TONG_HOP/Cai_Dat_May_Moi.bat), [`install_setup.py`](file:///D:/STUDIO_RENDER_TONG_HOP/install_setup.py), [`requirements.txt`](file:///D:/STUDIO_RENDER_TONG_HOP/requirements.txt), [`HUONG_DAN_CAI_DAT_KHACH_HANG.txt`](file:///D:/STUDIO_RENDER_TONG_HOP/HUONG_DAN_CAI_DAT_KHACH_HANG.txt)):**
+  - Hỗ trợ kiểm tra/cài đặt tự động Python 3.11.9, PyTorch CUDA (`torch`, `torchaudio`, `torchvision`), `onnxruntime-gpu`, `omnivoice`, `faster-whisper` và tự động nối Junction 0-byte `channels/nhat_drama/pretrained_models/OmniVoice` sang bản đóng gói sẵn của `padre_mx`.
+  - Đóng gói tách biệt ra `D:\STUDIO_Render_GPU_Tong_Hop_Bo_Cai.zip` kèm `Studio_Render_GPU.exe`, tích hợp sẵn `VOICEVOX_ENGINE`, `OmniVoice` (1 bản dùng chung không trùng lặp 3.1 GB), `ffmpeg`/`ffprobe`, `Kho_Green`, `Kho_Voice`, `assets`, loại bỏ 100% dữ liệu cá nhân (`used_stock_links.json`, `license*`, `config/`, `BROWSER_PROFILE*`, `STOOK`, `projects`, `ADMIN_KEYGEN`, `.git`).
