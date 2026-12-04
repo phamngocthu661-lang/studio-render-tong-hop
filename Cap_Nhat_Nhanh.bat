@@ -51,7 +51,7 @@ set /p SRC_DIR=<"%STAGE_DIR%\src.txt"
 if errorlevel 1 goto :ERR_FAIL
 
 echo [2/4] Dang tat Studio Render GPU (Port 8899)...
-powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 8899 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }; Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { ($_.Name -in @('python.exe','pythonw.exe') -and $_.CommandLine -like '*STUDIO_RENDER_TONG_HOP*main.py*') -or ($_.Name -in @('chrome.exe','msedge.exe') -and ($_.CommandLine -like '*--app=http://127.0.0.1:8899*' -or $_.CommandLine -like '*Studio_Render_Tong_Hop_UI*')) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
+powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 8899 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }; Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { ($_.Name -in @('python.exe','pythonw.exe') -and ($_.CommandLine -like '*STUDIO_RENDER_TONG_HOP*main.py*' -or ($_.CommandLine -like '*main.py*' -and $_.CommandLine -like '*--port 8899*'))) -or ($_.Name -in @('chrome.exe','msedge.exe') -and ($_.CommandLine -like '*--app=http://127.0.0.1:8899*' -or $_.CommandLine -like '*Studio_Render_Tong_Hop_UI*')) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
 for %%I in (run.exe ffmpeg.exe ffprobe.exe yt-dlp.exe) do taskkill /F /IM %%I /T >nul 2>&1
 ping -n 3 127.0.0.1 >nul
 

@@ -126,8 +126,12 @@ def test_gpu_cross_channel_lock_and_writer_inbox_integration(isolated_render_env
     # Kiểm tra nhận diện kho App 1 hợp nhất
     sib_dirs = c.get("/api/render-scripts/app-viet-dirs", headers={"X-Studio-Channel": "padre_mx"})
     assert sib_dirs.status_code == 200
+    mx_paths = [d["path"] for d in sib_dirs.json().get("dirs", [])]
+    assert any("STUDIO_VIET_KICH_BAN" in p and "padre_mx" in p for p in mx_paths), mx_paths
     sib_jp = c.get("/api/render-scripts/app-viet-dirs", headers={"X-Studio-Channel": "nhat_drama"})
     assert sib_jp.status_code == 200
+    jp_paths = [d["path"] for d in sib_jp.json().get("dirs", [])]
+    assert any("STUDIO_VIET_KICH_BAN" in p and "nhat_drama" in p for p in jp_paths), jp_paths
 
 
 

@@ -153,21 +153,36 @@ class StockManager:
             self._save_config_dict(cfg)
 
     def _load_custom_stook_dir(self) -> str:
-        """Đọc đường dẫn kho STOOK tùy chỉnh nếu người dùng đã cấu hình."""
+        """Đọc đường dẫn kho STOOK tùy chỉnh nếu người dùng đã cấu hình (tự fallback nếu path thuộc máy khác)."""
+        import sys
+        from pathlib import Path
+
+        repo_root = Path(__file__).resolve().parents[3]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        from shared.shared_paths import resolve_portable_dir
+
         data = self._load_config_dict()
         custom_dir = data.get("stook_dir", "").strip()
         if custom_dir:
-            norm_custom = os.path.abspath(custom_dir)
             norm_default = os.path.abspath(DEFAULT_STOOK_DIR)
-            # Nếu đường dẫn cũ không còn tồn tại trong khi DEFAULT_STOOK_DIR có sẵn
-            if norm_custom != norm_default and not os.path.exists(norm_custom):
-                if os.path.exists(norm_default):
-                    data["stook_dir"] = norm_default
-                    self._save_config_dict(data)
-                    return norm_default
+            resolved = str(
+                resolve_portable_dir(
+                    custom_dir,
+                    Path(norm_default),
+                    packaged_markers=("mexico", "key nh", "studio_render_tong_hop"),
+                )
+            )
+            if os.path.normcase(resolved) == os.path.normcase(norm_default) and os.path.normcase(
+                os.path.abspath(custom_dir)
+            ) != os.path.normcase(norm_default):
+                os.makedirs(norm_default, exist_ok=True)
+                data["stook_dir"] = norm_default
+                self._save_config_dict(data)
+                return norm_default
             try:
-                os.makedirs(norm_custom, exist_ok=True)
-                return norm_custom
+                os.makedirs(resolved, exist_ok=True)
+                return resolved
             except Exception:
                 pass
         return DEFAULT_STOOK_DIR

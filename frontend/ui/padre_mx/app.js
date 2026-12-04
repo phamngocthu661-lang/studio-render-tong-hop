@@ -7416,7 +7416,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 alert(impData.detail || "Không tìm thấy kịch bản hợp lệ trong thư mục này.");
               }
             } catch (err) {
-              alert("Lỗi nạp từ APP_VIET_KICH_BAN_MEXICO: " + err.message);
+              alert("Lỗi nạp từ STUDIO_VIET_KICH_BAN: " + err.message);
             } finally {
               btn.disabled = false;
               btn.innerHTML = orig;

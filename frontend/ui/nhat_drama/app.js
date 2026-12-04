@@ -3097,7 +3097,7 @@ Bạn có chắc muốn RENDER LẠI video mới cho mã này không?`)) return;
         const data = res.ok ? await res.json() : {};
         const dirs = Array.isArray(data.dirs) ? data.dirs : [];
         if (!dirs.length) {
-          box.innerHTML = `<button type="button" id="btn-render-pick-external-fallback" class="px-2.5 py-1 rounded bg-secondary/15 hover:bg-secondary/30 text-secondary font-label-sm text-[11px] font-bold border border-secondary/40 transition-all">📂 Chọn Thư Mục APP_VIET_KICH_BAN / USB Để Nạp</button>`;
+          box.innerHTML = `<button type="button" id="btn-render-pick-external-fallback" class="px-2.5 py-1 rounded bg-secondary/15 hover:bg-secondary/30 text-secondary font-label-sm text-[11px] font-bold border border-secondary/40 transition-all">📂 Chọn Thư Mục STUDIO_VIET_KICH_BAN / USB Để Nạp</button>`;
           const fb = document.getElementById("btn-render-pick-external-fallback");
           if (fb) fb.addEventListener("click", () => {
             const extBtn = document.getElementById("btn-adas-import-external");
@@ -3107,7 +3107,7 @@ Bạn có chắc muốn RENDER LẠI video mới cho mã này không?`)) return;
         }
         box.innerHTML = dirs.map((d) => {
           const safePath = String(d.path || "").replace(/"/g, "&quot;");
-          const safeLbl = d.key === "projects_kho" ? "APP_VIET_KICH_BAN (projects_kho)" : "Kho Dàn Ý/KB Đạt <=30%";
+          const safeLbl = d.label || (d.key === "projects_kho" ? "STUDIO_VIET_KICH_BAN (projects_kho)" : "Kho Dàn Ý/KB Đạt <=30%");
           return `<button type="button" class="btn-import-sibling-dir px-2.5 py-1 rounded bg-secondary/15 hover:bg-secondary/30 text-secondary font-label-sm text-[11px] font-bold border border-secondary/40 transition-all flex items-center gap-1" data-path="${safePath}" title="${safePath}">
             <span>📥 Nạp ${safeLbl}</span>
             <span class="px-1 rounded bg-surface-container-lowest text-primary-container font-mono text-[10px]">${d.detected_projects || 0}</span>

@@ -1080,6 +1080,43 @@ class ADASScriptEngine:
             pass
         threading.Thread(target=self._migrate_misplaced_voice_assets_from_final_dir, daemon=True).start()
 
+    def _sync_storage_paths_to_pipeline(self):
+        repo_root = Path(__file__).resolve().parents[3]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        from shared.shared_paths import is_temp_or_test_path
+
+        if self.video_pipeline is not None:
+            try:
+                self.video_pipeline.projects_dir = self.projects_dir
+                self.video_pipeline.default_projects_dir = self.projects_dir
+                self.video_pipeline.final_video_dir = self.final_video_dir
+                self.video_pipeline.ssd_staging_dir = self.ssd_staging_dir
+                self.video_pipeline.use_ssd_staging = self.use_ssd_staging
+            except Exception:
+                pass
+        if is_temp_or_test_path(self.projects_dir) or "PYTEST_CURRENT_TEST" in os.environ:
+            return
+        try:
+            for root_sp in (self.root_dir / "storage_paths.json", self.root_dir / "app" / "storage_paths.json"):
+                if root_sp.parent.exists():
+                    root_sp.write_text(
+                        json.dumps(
+                            {
+                                "projects_dir": str(self.projects_dir),
+                                "final_video_dir": str(self.final_video_dir),
+                                "ssd_staging_dir": str(self.ssd_staging_dir),
+                                "use_ssd_staging": bool(self.use_ssd_staging),
+                            },
+                            ensure_ascii=False,
+                            indent=2,
+                        ),
+                        encoding="utf-8",
+                    )
+        except Exception:
+            pass
+        threading.Thread(target=self._migrate_misplaced_voice_assets_from_final_dir, daemon=True).start()
+
     def _load_storage_paths_config(self):
         """
         Khôi phục cấu hình 3 đường dẫn lưu trữ từ `%LOCALAPPDATA%\\StudioTongHop_Nhat\\storage_paths.json` và `config.json`:
@@ -1087,6 +1124,11 @@ class ADASScriptEngine:
         2. `final_video_dir`: Nơi Chứa Video Cuối (Ổ lưu MP4 hoàn chỉnh sau khi Render trên SSD xong).
         3. `ssd_staging_dir`: Ổ SSD Render Tạm (Scratch Disk NVMe tốc độ cao).
         """
+        repo_root = Path(__file__).resolve().parents[3]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        from shared.shared_paths import resolve_portable_dir
+
         appdata_dir = self._get_persistent_appdata_dir()
         sp_file = appdata_dir / "storage_paths.json"
         cfg_file = self.root_dir / "config.json"
@@ -1103,32 +1145,18 @@ class ADASScriptEngine:
 
         default_proj = (self.root_dir / "projects").resolve()
         proj_str = str(raw_cfg.get("projects_dir") or "").strip()
-        if proj_str:
-            try:
-                self.projects_dir = self._normalize_projects_folder_path(proj_str)
-            except Exception:
-                self.projects_dir = default_proj
-        else:
+        resolved_proj = resolve_portable_dir(proj_str, default_proj)
+        try:
+            self.projects_dir = self._normalize_projects_folder_path(str(resolved_proj))
+        except Exception:
             self.projects_dir = default_proj
 
         final_str = str(raw_cfg.get("final_video_dir") or "").strip()
-        if final_str:
-            try:
-                self.final_video_dir = Path(final_str).resolve()
-            except Exception:
-                self.final_video_dir = self.projects_dir
-        else:
-            self.final_video_dir = self.projects_dir
+        self.final_video_dir = resolve_portable_dir(final_str, self.projects_dir)
 
         ssd_str = str(raw_cfg.get("ssd_staging_dir") or "").strip()
         default_ssd = appdata_dir / "SSD_Render_Staging"
-        if ssd_str:
-            try:
-                self.ssd_staging_dir = Path(ssd_str).resolve()
-            except Exception:
-                self.ssd_staging_dir = default_ssd
-        else:
-            self.ssd_staging_dir = default_ssd
+        self.ssd_staging_dir = resolve_portable_dir(ssd_str, default_ssd)
 
         self.use_ssd_staging = bool(raw_cfg.get("use_ssd_staging", True))
 
@@ -1404,6 +1432,13 @@ class ADASScriptEngine:
         Tuyệt đối KHÔNG tự động copy ngầm các thư mục dự án cũ từ thư mục khác sang `projects/` để đảm bảo
         khi người dùng xóa hết folder trong `projects/`, ứng dụng luôn phản ánh đúng 100% trạng thái thực tế của `projects/`.
         """
+        repo_root = Path(__file__).resolve().parents[3]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        from shared.shared_paths import is_temp_or_test_path
+
+        if is_temp_or_test_path(self.projects_dir) or "PYTEST_CURRENT_TEST" in os.environ:
+            return
         appdata_dir = self._get_persistent_appdata_dir()
         reg_file = appdata_dir / "projects_dirs_registry.json"
         known_dirs: List[str] = []
@@ -3325,23 +3360,17 @@ class ADASScriptEngine:
         }
 
     def get_sibling_app_viet_dirs(self) -> Dict[str, Any]:
-        """Tự động phát hiện các thư mục đầu ra của APP_VIET_KICH_BAN nằm cạnh TOOL_NHAT_DRAMA."""
-        parent = self.root_dir.parent
-        cands = [
-            ("projects_kho", "Kho Dự Án Viết Kịch Bản (APP_VIET_KICH_BAN/projects_kho)", parent / "APP_VIET_KICH_BAN" / "projects_kho"),
-            ("dan_y_chia", "Kho Dàn Ý & Kịch Bản Đạt <=30% (DAN_Y_CHIA_FOLDER)", parent / "APP_VIET_KICH_BAN" / "KHO_PHAN_LOAI" / "DAN_Y_CHIA_FOLDER" / "01_DAN_Y_DAT_DUOI_30"),
-        ]
-        found: List[Dict[str, Any]] = []
-        for key, label, p in cands:
-            if p.exists() and p.is_dir():
-                ready_dirs = self._collect_nested_project_dirs(p, max_depth=2)
-                found.append({
-                    "key": key,
-                    "label": label,
-                    "path": str(p),
-                    "detected_projects": len(ready_dirs),
-                })
-        return {"ok": True, "dirs": found}
+        """Tự động phát hiện các thư mục đầu ra của STUDIO_VIET_KICH_BAN (Nhật Drama)."""
+        repo_root = Path(__file__).resolve().parents[3]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        from shared.shared_paths import find_sibling_writer_channel_dirs
+
+        return find_sibling_writer_channel_dirs(
+            self.root_dir,
+            "nhat_drama",
+            collect_projects_fn=lambda p: self._collect_nested_project_dirs(p, max_depth=2),
+        )
 
     def _ensure_default_idea_seeded(self):
         """Khởi tạo sẵn mẫu đầu vào của người dùng nếu danh sách đang trống."""
