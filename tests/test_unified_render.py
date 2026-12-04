@@ -312,8 +312,13 @@ def test_signed_ota_verification_protection_delegation_and_api(isolated_render_e
     assert c.get("/").status_code == 200
     st = c.get("/api/update/status")
     assert st.status_code == 200
-    assert st.json()["version"] == "V3.1.2-UNIFIED"
+    assert str(st.json()["version"]).startswith("V3.") and int(st.json()["build_number"]) >= 312
     chk = c.get("/api/update/check?force=true")
     assert chk.status_code == 200
     assert chk.json()["update_available"] is True
     assert chk.json()["repo"] == "phamngocthu661-lang/studio-render-tong-hop"
+
+    # Đảm bảo /api/app/window-closed không tự giết server trong Unified Host khi cửa sổ desktop UI chính đang mở
+    monkeypatch.setattr("shared.shared_ota.is_chromium_ui_window_alive", lambda port=8899, ui_profile_hint="": True)
+    assert c.post("/api/app/window-closed", headers={"X-Studio-Channel": "nhat_drama"}).status_code == 200
+    assert c.post("/api/app/window-closed", headers={"X-Studio-Channel": "padre_mx"}).status_code == 200

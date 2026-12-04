@@ -512,6 +512,11 @@ def create_app(root_dir: Optional[Path] = None) -> FastAPI:
 
         def _delayed_check_and_shutdown():
             time.sleep(1.8)
+            if os.environ.get("STUDIO_UNIFIED_HOST") == "1":
+                from shared.shared_ota import is_chromium_ui_window_alive
+
+                if is_chromium_ui_window_alive(8899, "Studio_Render_Tong_Hop_UI"):
+                    return
             # Nếu người dùng chỉ bấm F5 tải lại trang thì heartbeat_alive / telemetry sẽ cập nhật last_alive_ts > close_ts
             if (
                 _shutdown_state["close_req_ts"] == close_ts

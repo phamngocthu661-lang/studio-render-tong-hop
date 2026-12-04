@@ -64,3 +64,8 @@
   - Hợp nhất `/api/update/status`, `/api/update/check`, `/api/update/apply` ở host_app + nút cập nhật trên topbar và sửa fallback GitHub URL sang `phamngocthu661-lang/studio-render-tong-hop`.
 - **Tự Động Cập Nhật & Bảo Mật GitHub ([`.gitignore`](file:///D:/STUDIO_RENDER_TONG_HOP/.gitignore), [`Cap_Nhat_Nhanh.bat`](file:///D:/STUDIO_RENDER_TONG_HOP/Cap_Nhat_Nhanh.bat), [`Cap_Nhat_Ca_2_App.bat`](file:///D:/STUDIO_RENDER_TONG_HOP/Cap_Nhat_Ca_2_App.bat)):**
   - Tải & xác thực chữ ký cả 2 app trước khi dừng tiến trình (`8900`/`8899`), cài đặt an toàn và tự mở lại đồng thời cả 2 ứng dụng.
+
+## Cập nhật V3.1.3-UNIFIED — 04/12/2026: Chống Tắt Nhầm App Khi Đóng Tab/Reload Iframe & Favicon Console
+- **Khắc phục tắt oan tiến trình Render qua `/api/app/window-closed` ([`shared/shared_ota.py`](file:///D:/STUDIO_RENDER_TONG_HOP/shared/shared_ota.py), [`channels/nhat_drama/backend/server.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/nhat_drama/backend/server.py), [`channels/padre_mx/backend/server.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/padre_mx/backend/server.py)):**
+  - Bổ sung `is_chromium_ui_window_alive()` để khi chạy ở chế độ Unified Host (`STUDIO_UNIFIED_HOST=1`), việc đóng tab phụ hoặc reload/chuyển key 1 trong 2 iframe không làm tắt nhầm toàn bộ server `8899` khi cửa sổ desktop UI chính vẫn đang mở.
+- **Khắc phục 404 `/favicon.ico` tại [`frontend/index.html`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/index.html):** giúp trình duyệt đạt 0 console errors.
