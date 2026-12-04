@@ -1,0 +1,8 @@
+{
+  "version": "V2.2.16",
+  "build_number": 236,
+  "released_at": "2026-11-29 17:21:25",
+  "repo": "phamngocthu661-lang/mexico-ong-gia-studio",
+  "branch": "main",
+  "changelog": "V2.2.16: Khac phuc triet de may NVIDIA dinh torch+cpu (khong chan chet 99 video, tu quet Python CUDA & tu dong nang cap PyTorch CPU -> GPU CUDA 12.1 + nut 1-Click sua CUDA tren UI)"
+}

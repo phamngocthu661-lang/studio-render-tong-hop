@@ -1,0 +1,13 @@
+{
+  "version": "V3.1.2-UNIFIED",
+  "build_number": 312,
+  "app": "STUDIO_RENDER_TONG_HOP",
+  "channels": [
+    "nhat_drama",
+    "padre_mx"
+  ],
+  "repo": "phamngocthu661-lang/studio-render-tong-hop",
+  "branch": "main",
+  "released_at": "2026-12-04 18:51",
+  "changelog": "Gộp 2 pipeline Render GPU Nhật (VOICEVOX) & Mexico (OmniVoice) + Khóa bản quyền dùng chung + Cập nhật OTA ký Ed25519."
+}

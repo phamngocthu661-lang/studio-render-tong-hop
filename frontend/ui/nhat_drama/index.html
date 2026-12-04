@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_dashboard" name="shell-type"/>
+  <title>ZC Team - TOOL NHẬT | Workstation Studio</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Kaisei+Tokumin:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "tertiary": "#eefff3",
+            "primary-fixed-dim": "#58d293",
+            "on-primary-container": "#04150c",
+            "on-primary-fixed": "#00210c",
+            "surface-container": "#1a2228",
+            "on-tertiary": "#003825",
+            "outline": "#849585",
+            "on-tertiary-fixed-variant": "#005137",
+            "secondary-fixed": "#6ffbbe",
+            "secondary": "#86cdb0",
+            "surface-dim": "#12181d",
+            "secondary-fixed-dim": "#4edea3",
+            "surface-container-low": "#151c21",
+            "primary-fixed": "#60ff98",
+            "on-primary": "#003919",
+            "on-secondary-container": "#00311f",
+            "on-primary-fixed-variant": "#005227",
+            "outline-variant": "#3d4b55",
+            "surface-bright": "#222a30",
+            "background": "#0f1418",
+            "on-secondary-fixed-variant": "#005236",
+            "surface": "#12181d",
+            "on-tertiary-container": "#00704d",
+            "on-surface-variant": "#aab8c4",
+            "surface-tint": "#34c77b",
+            "primary-container": "#34c77b",
+            "error-container": "#4a0b10",
+            "inverse-primary": "#006d36",
+            "on-error": "#ffdad6",
+            "on-background": "#e2e8f0",
+            "on-tertiary-fixed": "#002114",
+            "tertiary-fixed": "#85f8c4",
+            "on-secondary": "#003824",
+            "error": "#ffb4ab",
+            "surface-variant": "#232d34",
+            "on-surface": "#e8eef2",
+            "on-error-container": "#ffdad6",
+            "inverse-on-surface": "#2d3134",
+            "surface-container-lowest": "#0e1317",
+            "secondary-container": "#00a572",
+            "primary": "#f1ffef",
+            "surface-container-high": "#232d34",
+            "inverse-surface": "#e0e3e7",
+            "tertiary-container": "#81f4c0",
+            "on-secondary-fixed": "#002113",
+            "tertiary-fixed-dim": "#68dba9",
+            "surface-container-highest": "#2f3b44"
+          },
+          fontFamily: {
+            "body-sm": ["Inter", "sans-serif"],
+            "body-md": ["Inter", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"],
+            "headline-md": ["Inter", "sans-serif"],
+            "headline-lg": ["Inter", "sans-serif"],
+            "headline-xl": ["Inter", "sans-serif"],
+            "label-sm": ["Inter", "sans-serif"],
+            "label-md": ["Inter", "sans-serif"],
+            "label-lg": ["Inter", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="style.css?v=20261204_sync_mx"/>
+</head>
+<body class="app-body bg-surface-container-lowest text-on-surface font-body-md text-[13px] antialiased min-h-screen flex flex-col select-none">
+
+  <!-- HEADER CHÍNH ĐỒNG BỘ VỚI MEXICO -->
+  <header class="sticky top-0 z-40 w-full flex flex-col bg-surface border-b border-surface-container-highest backdrop-blur-md">
+    <div class="studio-header h-12 w-full px-4 flex items-center justify-between bg-surface-container-lowest border-b border-surface-container/60">
+      <div class="flex items-center gap-3">
+        <span class="brand-mark material-symbols-outlined">movie_filter</span>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="font-label-lg text-sm tracking-wider font-bold text-primary">ZC TEAM - TOOL NHẬT</span>
+            <span class="px-1.5 py-0.2 rounded bg-primary-container/15 text-primary-container text-[10px] font-mono font-bold border border-primary-container/30" id="app-version-badge">RENDER ONLY • V2.0</span>
+          </div>
+          <span class="font-label-sm text-[10px] text-secondary font-medium">TRẠM NHẬN KỊCH BẢN &amp; RENDER VIDEO DRAMA NHẬT</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-surface-container font-label-sm text-[11px] text-secondary font-semibold border border-secondary/20" id="adas-cdp-linked-badge">
+          <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+          CDP CHROME (0/5)
+        </span>
+        <div class="flex items-center gap-1 p-0.5 rounded-lg bg-surface-container border border-surface-container-highest" id="header-perf-mode-group">
+          <button class="perf-mode-btn active" data-perf-mode="full_100" title="Chạy Full 100% công suất (Tối đa 5 video)" type="button">100%</button>
+          <button class="perf-mode-btn" data-perf-mode="work_70" title="Chạy 70% công suất để làm việc khác mượt mà" type="button">70%</button>
+        </div>
+        <button class="hidden items-center gap-1.5 px-2.5 py-1 rounded bg-primary-container text-on-primary-fixed font-label-md text-xs font-bold" id="btn-apply-update-header" type="button">
+          <span class="material-symbols-outlined text-[15px]">system_update_alt</span>
+          <span id="btn-apply-update-header-text">Cập nhật</span>
+        </button>
+        <button class="flex items-center gap-1 px-2 py-1 rounded bg-surface-container border border-surface-container-high hover:border-primary-container/50 text-on-surface-variant hover:text-primary transition-all" id="btn-check-update-header" type="button">
+          <span class="material-symbols-outlined text-[14px] text-secondary" id="icon-check-update-header">sync</span>
+          <span class="font-label-sm text-[10.5px] font-mono" id="text-check-update-header">Cập nhật: V2.0</span>
+        </button>
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-low border border-surface-container-high" id="gpu-badge">
+          <span class="inline-block w-2 h-2 rounded-full bg-primary-container"></span>
+          <span class="font-label-sm text-[10px] text-on-surface-variant font-mono">GPU:</span>
+          <span class="font-label-md text-xs text-primary font-bold font-mono" id="gpu-name">NVIDIA RTX NVENC</span>
+        </div>
+        <button class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container border border-surface-container-high hover:border-secondary transition-all" id="btn-open-license-modal" type="button">
+          <span class="material-symbols-outlined text-[14px] text-secondary">verified_user</span>
+          <span class="font-label-md text-xs text-on-surface font-medium" id="license-badge-text">Bản quyền: Đang kiểm tra...</span>
+        </button>
+        <button class="w-7 h-7 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary ml-1" id="btn-header-terminal" title="Mở Chẩn Đoán GPU &amp; Terminal Logs" type="button">
+          <span class="material-symbols-outlined text-[16px]">terminal</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hidden ui-banner" id="ota-update-banner" role="status">
+      <span class="material-symbols-outlined">system_update_alt</span>
+      <span class="hidden" id="ota-banner-ver-tag">Bản mới</span>
+      <span class="ui-banner-msg" id="ota-banner-msg">Đã có bản cập nhật mới.</span>
+      <button class="ui-btn ui-primary" id="btn-ota-banner-apply" type="button"><span class="material-symbols-outlined">download</span><span id="btn-ota-banner-apply-text">Cập nhật ngay</span></button>
+      <button class="ui-btn ui-ghost" id="btn-ota-banner-dismiss" type="button">Để sau</button>
+    </div>
+  </header>
+
+  <!-- BỐ CỤC CHÍNH: SIDEBAR TRÁI 5 TAB GIỐNG HỆT MEXICO -->
+  <div class="app-shell">
+    <nav aria-label="Menu chính" class="app-sidebar" id="studio-tab-nav">
+      <div id="studio-tab-buttons-container">
+        <button class="main-tab-btn active" data-tab-target="tab-adas" data-target="tab-adas" title="Nhận kịch bản &amp; Hàng đợi Render" type="button">
+          <span class="material-symbols-outlined">inbox</span><span class="nav-text">Nhận kịch bản</span>
+        </button>
+        <button class="main-tab-btn" data-tab-target="tab-render" data-target="tab-render" id="btn-nav-tab-render" title="Dựng video" type="button">
+          <span class="material-symbols-outlined">movie_creation</span><span class="nav-text">Dựng video</span>
+        </button>
+        <button class="main-tab-btn" data-tab-target="tab-voice-stock" data-target="tab-voice-stock" title="Giọng &amp; Stock" type="button">
+          <span class="material-symbols-outlined">graphic_eq</span><span class="nav-text">Giọng &amp; Stock</span>
+        </button>
+        <button class="main-tab-btn" data-tab-target="tab-settings" data-target="tab-settings" title="Cài đặt" type="button">
+          <span class="material-symbols-outlined">settings</span><span class="nav-text">Cài đặt</span>
+        </button>
+        <button class="main-tab-btn" data-tab-target="tab-diagnostics" data-target="tab-diagnostics" title="Chẩn đoán" type="button">
+          <span class="material-symbols-outlined">monitor_heart</span><span class="nav-text">Chẩn đoán</span>
+        </button>
+      </div>
+      <div class="sidebar-foot">
+        <button class="whitespace-nowrap flex items-center gap-1 px-2.5 py-1 rounded" id="btn-check-repair-all-nav" title="Quét toàn bộ Kịch bản &amp; Video MP4 đã tạo" type="button">
+          <span class="material-symbols-outlined text-[15px]" id="icon-check-repair-all-nav">fact_check</span>
+          <span class="font-mono" id="text-check-repair-all-nav">Kiểm tra toàn bộ</span>
+        </button>
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-low border border-primary-container/20" id="system-status">
+          <span class="font-label-sm text-[11px] text-primary-container font-semibold flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> Sẵn sàng sản xuất
+          </span>
+        </div>
+      </div>
+    </nav>
+
+    <main id="app-main" class="flex-1 w-full p-4 overflow-y-auto bg-surface-container-lowest flex flex-col gap-4">
+
+      <!-- TAB 1: NHẬN KỊCH BẢN & HÀNG ĐỢI RENDER (2 CỘT CHUẨN MEXICO) -->
+      <div class="tab-pane tab-split" id="tab-adas">
+        <div class="sx" id="adas-studio-card">
+          <section aria-label="Nhận kịch bản đầu vào" class="sx-create">
+            <div class="sx-form">
+              <div class="ui-field">
+                <div class="ui-label-row">
+                  <span class="ui-label">1. Nạp từ App Viết Kịch Bản / USB / File .txt</span>
+                  <span class="ui-hint" id="render-queue-ready-badge">Sẵn sàng</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5" id="render-sibling-dirs-box">
+                  <span class="ui-hint">Đang tìm kho APP_VIET_KICH_BAN...</span>
+                </div>
+                <div class="p-2.5 rounded border border-dashed border-primary-container/45 bg-surface-container-lowest hover:bg-surface-container/60 transition-colors text-center cursor-pointer" id="render-dropzone">
+                  <input accept=".txt,.md" class="hidden" id="render-file-upload-input" multiple type="file"/>
+                  <div class="text-xs font-semibold text-primary">📄 Kéo thả hoặc bấm chọn file Kịch Bản (.txt) &amp; _SEO.txt</div>
+                  <div class="text-[11px] text-on-surface-variant mt-0.5">Tự động ghép cặp theo tên mã và đưa vào hàng đợi Render</div>
+                </div>
+              </div>
+
+              <div class="ui-field">
+                <div class="ui-label-row">
+                  <label class="ui-label" for="render-import-script">2. Hoặc dán trực tiếp kịch bản tiếng Nhật</label>
+                  <span class="ui-hint" id="render-import-char-badge">0 chữ thuần</span>
+                </div>
+                <div class="sx-options" style="margin-bottom:4px;">
+                  <div class="ui-field">
+                    <label class="ui-label" for="render-import-id">Mã dự án</label>
+                    <input class="ui-input" id="render-import-id" placeholder="Tự động (R0001..)" type="text" value=""/>
+                  </div>
+                  <div class="ui-field">
+                    <label class="ui-label" for="render-import-title">Tiêu đề Nhật (tùy chọn)</label>
+                    <input class="ui-input" id="render-import-title" placeholder="Tự trích từ SEO / câu đầu" type="text" value=""/>
+                  </div>
+                </div>
+                <textarea class="ui-textarea" id="render-import-script" placeholder="Dán toàn bộ nội dung kịch bản tiếng Nhật hoàn chỉnh vào đây..." rows="4"></textarea>
+                <textarea class="ui-textarea" id="render-import-seo" placeholder="(Tùy chọn) Dán nội dung _SEO.txt..." rows="2" style="min-height:64px;"></textarea>
+                <div class="sx-actions-row">
+                  <button class="ui-btn" id="btn-render-import-save" type="button"><span class="material-symbols-outlined">add_to_queue</span>Nạp vào hàng đợi</button>
+                  <button class="ui-btn ui-primary" id="btn-render-import-and-run" type="button"><span class="material-symbols-outlined">movie</span>Nạp &amp; Render ngay</button>
+                </div>
+              </div>
+
+              <div class="sx-options">
+                <div class="ui-field sx-wide">
+                  <label class="ui-label" for="adas-voice-select">Giọng đọc AI Drama (Nhật)</label>
+                  <select class="ui-select" id="adas-voice-select">
+                    <option selected value="Drama">Drama — Nam Trầm Kể Chuyện (0.97x)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Stub ẩn giữ tương thích với JS cũ -->
+              <div class="hidden" style="display:none;">
+                <input id="adas-auto-video" type="checkbox" checked/>
+                <select id="adas-ai-provider-select"><option value="chatgpt_web" selected>ChatGPT</option></select>
+                <select id="adas-output-mode-select"><option value="render_ready_only" selected>Render Ready</option></select>
+                <select id="adas-acc-select"><option value="" selected>Auto</option></select>
+                <select id="adas-length-mode"><option value="medium" selected>Medium</option></select>
+                <button id="btn-toggle-adas-body" type="button"></button>
+                <div id="adas-script-section"></div>
+                <button id="btn-render-pick-external-fallback" type="button"></button>
+              </div>
+
+              <button class="ui-link goto-link" data-goto-tab="tab-settings" type="button">Đổi thư mục dự án, nơi lưu MP4 và công suất trong Cài đặt</button>
+            </div>
+          </section>
+
+          <section aria-label="Kho dự án" class="sx-store">
+            <div class="sx-status" data-state="idle" id="adas-live-status-box">
+              <div class="sx-status-main">
+                <span class="sx-status-dot"></span>
+                <strong id="adas-current-step-text">Sẵn sàng</strong>
+                <span class="sx-status-msg" id="adas-status-msg">Sẵn sàng tạo Voice GPU, Sub SRT, lấy Stock 720p &amp; Render FFmpeg NVENC.</span>
+                <span id="adas-thread-status">RENDER: IDLE</span>
+                <span class="sx-pct" id="adas-progress-pct">0%</span>
+                <button class="ui-btn ui-primary" id="btn-adas-continue" type="button" style="height:30px; font-size:12.5px;"><span class="material-symbols-outlined">play_arrow</span>Render tiếp</button>
+                <button class="ui-btn ui-danger" id="btn-adas-stop" type="button" style="height:30px; font-size:12.5px;"><span class="material-symbols-outlined">stop_circle</span>Dừng</button>
+              </div>
+              <div class="sx-bar"><div id="adas-progress-bar" style="width: 0%;"></div></div>
+            </div>
+
+            <div class="sx-store-head">
+              <h2>Kho dự án <span id="adas-ideas-count">0</span></h2>
+              <div class="sx-store-tools">
+                <button class="ui-btn" id="btn-adas-refresh-folder" title="Quét &amp; tải lại thư mục projects/ ngay lập tức" type="button"><span class="material-symbols-outlined">sync</span>Cập nhật</button>
+                <button class="ui-btn ui-primary" id="btn-adas-render-ready" title="Render toàn bộ kịch bản đã sẵn sàng" type="button"><span class="material-symbols-outlined">movie</span>Render sẵn sàng</button>
+                <div class="ui-menu-wrap">
+                  <button aria-expanded="false" aria-haspopup="true" aria-label="Thao tác khác với kho dự án" class="ui-btn ui-icon" data-ui-menu="store" title="Thao tác khác" type="button"><span class="material-symbols-outlined">more_horiz</span></button>
+                  <div class="ui-menu" hidden>
+                    <button id="btn-adas-open-projects-dir" type="button"><span class="material-symbols-outlined">folder_open</span><span>Mở thư mục dự án</span></button>
+                    <button id="btn-adas-import-external" type="button"><span class="material-symbols-outlined">download</span><span>Nhập từ thư mục khác</span></button>
+                    <button id="btn-adas-restore-scripts" type="button"><span class="material-symbols-outlined">settings_backup_restore</span><span>Quét lại thư mục</span></button>
+                    <button id="btn-adas-srt-to-seo-all" type="button"><span class="material-symbols-outlined">schedule</span><span>SRT → SEO ChatGPT tất cả</span></button>
+                    <button id="btn-adas-check-repair-all" type="button"><span class="material-symbols-outlined">fact_check</span><span>Kiểm tra toàn bộ</span></button>
+                    <button data-goto-tab="tab-settings" type="button"><span class="material-symbols-outlined">settings</span><span>Đổi thư mục lưu</span></button>
+                    <hr>
+                    <button class="ui-menu-danger" id="btn-adas-delete-all" type="button"><span class="material-symbols-outlined">delete</span><span>Xóa tất cả…</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sx-filters" id="adas-filter-group">
+              <button class="adas-filter-btn active" data-adas-filter="all" id="btn-adas-filter-all" type="button">Tất cả (0)</button>
+              <button class="adas-filter-btn" data-adas-filter="unrendered" id="btn-adas-filter-unrendered" type="button">Chờ Render (0)</button>
+              <button class="adas-filter-btn" data-adas-filter="rendered" id="btn-adas-filter-rendered" type="button">Đã Render (0)</button>
+              <button class="adas-filter-btn" data-adas-filter="done" id="btn-adas-filter-done" type="button">Sẵn sàng (0)</button>
+              <button class="adas-filter-btn" data-adas-filter="pending" id="btn-adas-filter-pending" type="button">Thiếu file (0)</button>
+            </div>
+
+            <div class="sx-list" id="adas-ideas-list"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 2: DỰNG VIDEO & PREVIEW 5 LỚP NHẬT -->
+      <div class="tab-pane tab-split hidden flex w-full" id="tab-render" style="display: none;">
+        <div class="sx">
+          <section aria-label="Xuất video" class="sx-create">
+            <div class="sx-form">
+              <!-- Hidden legacy stubs cho Render thủ công -->
+              <div class="hidden" style="display: none;">
+                <button id="tab-single" type="button">Đơn</button>
+                <button id="tab-batch" type="button">Lô</button>
+                <div id="project-name-group"><input id="script-title" type="text" value=""/><input id="project-name" type="text" value=""/></div>
+                <div id="single-script-section">
+                  <input accept=".txt" id="single-file-input" type="file"/>
+                  <button id="btn-browse-single" type="button"></button>
+                  <button id="btn-load-sample" type="button"></button>
+                  <button id="btn-clear-script" type="button"></button>
+                  <span id="script-stats">0</span><span id="char-count">0</span><span id="est-duration">0</span><span id="est-scenes">0</span>
+                  <textarea id="script-input" rows="2"></textarea><textarea id="script-text" rows="2"></textarea>
+                </div>
+                <div id="batch-script-section">
+                  <input accept=".txt" id="batch-files-input" multiple type="file"/>
+                  <button id="btn-browse-batch" type="button"></button>
+                  <div id="batch-queue-container"><span id="queue-count">0</span><button id="btn-clear-queue" type="button"></button><div id="queue-list"></div></div>
+                </div>
+                <input id="render-projects-dir" type="text" value=""/><button id="btn-browse-projects-dir" type="button"></button>
+                <input id="output-dir" type="text" value=""/><button id="btn-browse-output-dir" type="button"></button>
+                <input id="render-use-ssd-staging" type="checkbox" checked/>
+              </div>
+
+              <div class="ui-field" id="card-watermark-output">
+                <div class="ui-label-row">
+                  <label class="ui-label" for="render-adas-target-select">Kịch bản cần xuất</label>
+                  <button class="ui-link" id="btn-render-refresh-folder" type="button">Cập nhật</button>
+                </div>
+                <select class="ui-select" id="render-adas-target-select">
+                  <option value="ALL_READY">Tất cả dự án chưa có video</option>
+                </select>
+                <span class="ui-hint" id="render-adas-ready-summary">Đang kiểm tra kho…</span>
+              </div>
+
+              <div class="ui-field">
+                <span class="ui-label">Thông số xuất video</span>
+                <dl class="ui-facts">
+                  <div><dt>Độ phân giải</dt><dd id="spec-res">1920x1080</dd></div>
+                  <div><dt>Tốc độ khung hình</dt><dd id="spec-fps">24 FPS</dd></div>
+                  <div><dt>Bộ nhớ card đồ họa</dt><dd id="render-vram-text">Đang đọc…</dd></div>
+                </dl>
+                <div class="ui-meter"><span id="render-vram-bar" style="width: 0%;"></span></div>
+                <button class="ui-link" data-goto-tab="tab-settings" type="button">Đổi chất lượng, watermark và thư mục</button>
+              </div>
+
+              <div class="ui-field">
+                <label class="ui-check" style="padding:0;" for="render-auto-srt-seo">
+                  <input checked id="render-auto-srt-seo" type="checkbox"/>
+                  <span>Tự gửi phụ đề SRT qua ChatGPT tối ưu SEO sau Render <small id="render-auto-srt-seo-badge">Đang bật (chạy ngầm)</small></span>
+                </label>
+                <div class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-surface-container border border-outline-variant/40 text-[12px] font-mono text-secondary" id="srt-seo-bg-status-bar"></div>
+              </div>
+
+              <div class="rx-progress" id="progress-section">
+                <div class="rx-progress-body">
+                  <div class="ui-label-row">
+                    <strong id="progress-msg">Sẵn sàng xuất video từ Kho Kịch Bản...</strong>
+                    <span class="sx-pct" id="progress-pct">0%</span>
+                  </div>
+                  <div class="ui-meter"><span id="progress-bar" style="width: 0%;"></span></div>
+                  <div class="ui-label-row ui-hint">
+                    <span id="progress-stage-name">Giai đoạn: Chờ lệnh</span>
+                    <span id="progress-time">00:00</span>
+                  </div>
+                  <div class="hidden flex-col rx-jobs" id="multi-video-jobs-list"></div>
+                </div>
+              </div>
+
+              <div id="deliverables-box" style="display: none;">
+                <div class="rx-done">
+                  <strong id="deliverables-title">Đã xuất xong video</strong>
+                  <button class="ui-btn" id="btn-watch-video" type="button"><span class="material-symbols-outlined">play_arrow</span>Xem video</button>
+                  <button class="ui-btn" id="btn-open-dir" type="button"><span class="material-symbols-outlined">folder_open</span>Mở thư mục</button>
+                  <button class="ui-btn" id="btn-copy-srt" type="button"><span class="material-symbols-outlined">subtitles</span>Copy SRT</button>
+                  <button class="ui-btn" id="btn-copy-chapters" type="button"><span class="material-symbols-outlined">list</span>Copy Chapters</button>
+                </div>
+              </div>
+            </div>
+            <div class="sx-actions" id="card-production-control">
+              <button class="ui-btn ui-primary ui-lg" id="btn-produce" type="button"><span class="material-symbols-outlined">movie</span><span id="btn-produce-label">BẮT ĐẦU SẢN XUẤT 1-CLICK</span></button>
+            </div>
+          </section>
+
+          <section aria-label="Bố cục video Nhật" class="rx-view">
+            <div class="rx-head">
+              <div class="rx-head-row">
+                <h2>Bố cục 5 lớp Cinema (Nhật) <span id="preview-res-tag">1920x1080 @ 24FPS</span></h2>
+                <span class="ui-hint" id="preview-master-tag">Chữ vàng Viền đen + Dải mờ + Sao băng</span>
+                <span class="hidden" id="preview-spec-res-pill"></span>
+                <span class="hidden" id="preview-spec-fps-pill"></span>
+              </div>
+              <p class="ui-hint">Video Nhật dùng 5 lớp Cinema riêng biệt (Video Stock 720p + Vignette + Sao băng + Dải mờ + Phụ đề Nhật &amp; Watermark).</p>
+            </div>
+
+            <div class="rx-body">
+              <div class="cinema-preview-container" id="preview-container">
+                <div class="preview-layer layer-bg"></div>
+                <div class="preview-layer layer-vignette"></div>
+                <div class="preview-layer layer-stars">
+                  <div class="star star-1"></div>
+                  <div class="star star-2"></div>
+                  <div class="star star-3"></div>
+                  <div class="star star-4"></div>
+                </div>
+                <div class="preview-layer layer-dark-band"></div>
+                <div class="preview-layer layer-sub">
+                  <p class="preview-sub-text" id="preview-sub-text">夫が突然、家を出て行った。<br/>理由は「もう限界だ」という一言だけだった。</p>
+                </div>
+                <div class="preview-layer layer-watermark">
+                  <span id="preview-watermark-text">.</span>
+                </div>
+              </div>
+
+              <!-- Thanh điều khiển Preview thu gọn -->
+              <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-surface-container border border-outline-variant/40">
+                <div class="flex items-center gap-1.5">
+                  <button class="ui-btn ui-icon" id="btn-preview-prev-scene" title="Câu trước" type="button"><span class="material-symbols-outlined">skip_previous</span></button>
+                  <button class="ui-btn ui-icon ui-primary" id="btn-preview-play-toggle" title="Phát/Dừng thử" type="button"><span class="material-symbols-outlined" id="preview-play-icon">play_arrow</span></button>
+                  <button class="ui-btn ui-icon" id="btn-preview-next-scene" title="Câu sau" type="button"><span class="material-symbols-outlined">skip_next</span></button>
+                  <span class="ui-hint" id="preview-scene-badge" style="margin-left:6px;">Cảnh 1</span>
+                  <span class="ui-hint" id="preview-segment-counter">1/1</span>
+                </div>
+                <div class="flex items-center gap-2 flex-1 min-w-[140px]">
+                  <span class="font-mono text-[11px] text-on-surface-variant" id="preview-time-cur">00:00</span>
+                  <div class="flex-1 h-1.5 bg-surface-container-highest rounded overflow-hidden cursor-pointer relative" id="preview-scrub-bar">
+                    <div class="h-full bg-primary-container" id="preview-scrub-fill" style="width:0%;"></div>
+                    <div class="hidden" id="preview-scrub-thumb"></div>
+                  </div>
+                  <span class="font-mono text-[11px] text-on-surface-variant" id="preview-time-total">00:00</span>
+                  <span class="hidden" id="preview-rec-timer"></span>
+                </div>
+                <button class="ui-btn ui-icon" id="btn-preview-fullscreen" title="Toàn màn hình" type="button"><span class="material-symbols-outlined">fullscreen</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 3: GIỌNG ĐỌC VOICE GPU & KHO VIDEO NỀN 720P (ĐỒNG BỘ CHUẨN MEXICO) -->
+      <div class="tab-pane hidden flex flex-col w-full" id="tab-voice-stock" style="display: none;">
+        <div class="set">
+          <section class="set-row" id="card-voice-section">
+            <div class="set-about">
+              <h2>Server Voice &amp; Giọng đọc</h2>
+              <p>Kênh Nhật Drama sử dụng chuyên biệt Server VOICEVOX DirectML GPU và lựa chọn mẫu giọng Drama.</p>
+            </div>
+            <div class="set-body">
+              <div class="set-line">
+                <span class="ui-hint" id="voice-engine-badge">🟢 GPU DirectML Cluster</span>
+                <span class="ui-hint set-push" id="gpu-balancer-badge">⚡ Tự cân đối đa luồng</span>
+              </div>
+              <div class="ui-choices ui-choices-wide">
+                <button class="gpu-server-btn active" id="btn-gpu-server-1" type="button">
+                  <strong>🟢 Server VOICEVOX DirectML GPU</strong>
+                  <small>Chuyên biệt Nhật Drama • Siêu tốc 30x</small>
+                </button>
+              </div>
+              <div class="ui-field">
+                <label class="ui-label" for="voice-preset-select">Mẫu giọng đọc</label>
+                <div class="set-line">
+                  <select class="ui-select" id="voice-preset-select">
+                    <option selected value="Drama">Drama — Nam Trầm Kể Chuyện (101.5Hz • 0.97x)</option>
+                  </select>
+                  <button class="ui-btn" id="btn-reset-drama-voice" type="button">Đặt lại chuẩn Drama</button>
+                </div>
+                <span class="ui-hint" id="voice-preset-desc">Khớp tần số F0 101.5Hz, nhịp nghỉ dấu câu và âm sắc chuẩn Drama.</span>
+                <span class="hidden" id="voice-desc-hint"></span>
+              </div>
+              <div class="set-line">
+                <button class="ui-btn" id="btn-preview-voice" type="button"><span class="material-symbols-outlined">volume_up</span>Nghe thử giọng</button>
+                <audio controls id="voice-preview-player"></audio>
+                <div class="hidden">
+                  <button id="btn-mini-voice-play" type="button"><span id="mini-voice-play-icon">play_arrow</span></button>
+                  <div id="voice-mini-progress-fill"></div>
+                  <span id="voice-mini-time-cur">00:00</span><span id="voice-mini-time-dur">00:00</span>
+                  <input id="voice-model" type="hidden" value="Drama"/>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="set-row">
+            <div class="set-about">
+              <h2>Thông số giọng &amp; Nhạc nền</h2>
+              <p>Áp dụng cho các video tạo sau khi điều chỉnh.</p>
+            </div>
+            <div class="set-body">
+              <div class="set-cols" id="voice-tuning-sliders">
+                <label class="ui-field">
+                  <span class="ui-label-row"><span class="ui-label" id="lbl-voice-speed">Tốc độ đọc</span><span class="ui-hint" id="voice-speed-val">0.97x</span></span>
+                  <input id="voice-speed-range" max="1.25" min="0.75" step="0.01" type="range" value="0.97"/>
+                </label>
+                <label class="ui-field">
+                  <span class="ui-label-row"><span class="ui-label" id="lbl-voice-pitch">Độ trầm / cao</span><span class="ui-hint" id="voice-pitch-val">-0.02</span></span>
+                  <input id="voice-pitch-range" max="0.12" min="-0.12" step="0.01" type="range" value="-0.02"/>
+                </label>
+                <label class="ui-field">
+                  <span class="ui-label-row"><span class="ui-label" id="lbl-voice-intonation">Nhấn nhá cảm xúc</span><span class="ui-hint" id="voice-intonation-val">0.95</span></span>
+                  <input id="voice-intonation-range" max="1.50" min="0.50" step="0.01" type="range" value="0.95"/>
+                </label>
+                <label class="ui-field">
+                  <span class="ui-label-row"><span class="ui-label" id="lbl-voice-pause">Nhịp nghỉ dấu câu</span><span class="ui-hint" id="voice-pause-val">1.12x</span></span>
+                  <input id="voice-pause-range" max="1.60" min="0.70" step="0.01" type="range" value="1.12"/>
+                </label>
+                <label class="ui-field">
+                  <span class="ui-label-row"><span class="ui-label" id="bgm-vol-label">Âm lượng nhạc nền</span><span class="ui-hint" id="bgm-vol-val">8%</span></span>
+                  <input id="bgm-vol" max="25" min="0" step="1" type="range" value="8"/>
+                  <span class="hidden" id="bgm-vol-label-render">8%</span>
+                  <input class="hidden" id="bgm-vol-render" type="hidden" value="8"/>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="set-row" id="card-stock-section">
+            <div class="set-about">
+              <h2>Video nền (Kho STOOK)</h2>
+              <p>Chọn video nền 720p dùng khi dựng video Nhật.</p>
+            </div>
+            <div class="set-body">
+              <div class="ui-field">
+                <label class="ui-label" for="stock-select">Video dùng khi dựng</label>
+                <select class="ui-select" id="stock-select">
+                  <option selected value="auto_unique">🛡️ Tự động chọn Stock chưa dùng (Dùng xong xóa • Chống trùng 100%)</option>
+                </select>
+              </div>
+              <p class="ui-hint" id="stock-summary-chip"><span id="available-stock-count">0</span> video khả dụng · Kho: <span class="ui-path" id="current-stook-path">STOOK</span></p>
+              <div class="set-line">
+                <button class="ui-btn" id="btn-open-stock-modal" type="button"><span class="material-symbols-outlined">video_library</span>Quản lý kho Stock</button>
+                <button class="ui-btn" id="btn-browse-stock-dir" type="button">Chọn thư mục kho</button>
+              </div>
+              <div class="hidden" id="inline-stock-rolls-list"></div>
+            </div>
+          </section>
+
+          <section class="set-row">
+            <div class="set-about">
+              <h2>Tự tải video nền 720p</h2>
+              <p>Tải bù stock Pexels / Pixabay &amp; đồng bộ danh sách chống trùng Rentry Note.</p>
+            </div>
+            <div class="set-body">
+              <div class="set-line">
+                <label class="ui-label" for="target-stock-hours">Giữ sẵn trong kho</label>
+                <div class="rx-unit"><input class="ui-input ui-number" id="target-stock-hours" max="100" min="1" step="1" type="number" value="30"/><span class="ui-hint">tiếng</span></div>
+                <button class="ui-btn ui-primary" id="btn-auto-replenish-main" type="button">⚡ Tải đủ 30 tiếng Stock (720p)</button>
+              </div>
+              <div class="set-cols set-checks">
+                <label class="ui-check"><input checked id="auto-ensure-stock" type="checkbox"/><span>Tự động tải bù khi thiếu Stock</span></label>
+                <label class="ui-check"><input checked id="auto-delete-stock" type="checkbox"/><span>Xóa file Stock ngay sau khi dùng xong</span></label>
+              </div>
+              <div class="set-line">
+                <a class="ui-link ui-path" href="https://rentry.co/nhat-drama-stock-9f8a7b6c" id="cloud-note-link-main" target="_blank">rentry.co/nhat-drama-stock-9f8a7b6c</a>
+                <span class="ui-hint"><span id="cloud-note-count-main">0</span> link đã khóa</span>
+                <button class="ui-btn" id="btn-sync-cloud-main" type="button">Đồng bộ Note</button>
+              </div>
+              <div class="ui-hint hidden" id="main-replenish-msg"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 4: CÀI ĐẶT CHUNG (ĐỒNG BỘ LAYOUT MEXICO) -->
+      <div class="tab-pane hidden flex flex-col w-full" id="tab-settings" style="display: none;">
+        <div class="set">
+          <section class="set-row">
+            <div class="set-about">
+              <h2>Tài khoản AI (ChatGPT)</h2>
+              <p>Dùng chung 5 nick ChatGPT (Cổng 9222–9229) với App Viết Kịch Bản để chạy SRT → ChatGPT SEO &amp; Thumbnail. Bấm để mở Chrome đăng nhập.</p>
+            </div>
+            <div class="set-body">
+              <div class="set-line">
+                <div class="ui-seg">
+                  <button aria-pressed="true" class="active" type="button">ChatGPT <span id="toolbar-switch-chatgpt-count">0/5</span></button>
+                </div>
+                <button class="ui-btn set-push" id="btn-chatgpt-toggle-vis" type="button">Hiện/Ẩn Chrome</button>
+                <button class="ui-btn" id="btn-chatgpt-sweep-tabs" title="Đóng các tab đã xử lý xong" type="button">Dọn tab</button>
+              </div>
+              <div class="acc-group flex" id="chatgpt-accounts-group">
+                <div class="acc-grid">
+                  <button class="chatgpt-acc-btn ui-acc" data-acc="acc_1" data-state="off" id="btn-chatgpt-acc-1" title="Acc #1 dùng chung cả 2 App (Cổng 9222)" type="button"><strong>ChatGPT 1</strong><small>Cổng 9222</small></button>
+                  <button class="chatgpt-acc-btn ui-acc" data-acc="acc_2" data-state="off" id="btn-chatgpt-acc-2" title="Acc #2 dùng chung cả 2 App (Cổng 9223)" type="button"><strong>ChatGPT 2</strong><small>Cổng 9223</small></button>
+                  <button class="chatgpt-acc-btn ui-acc" data-acc="acc_3" data-state="off" id="btn-chatgpt-acc-3" title="Acc #3 dùng chung cả 2 App (Cổng 9224)" type="button"><strong>ChatGPT 3</strong><small>Cổng 9224</small></button>
+                  <button class="chatgpt-acc-btn ui-acc" data-acc="acc_4" data-state="off" id="btn-chatgpt-acc-4" title="Acc #4 dùng chung cả 2 App (Cổng 9228)" type="button"><strong>ChatGPT 4</strong><small>Cổng 9228</small></button>
+                  <button class="chatgpt-acc-btn ui-acc" data-acc="acc_5" data-state="off" id="btn-chatgpt-acc-5" title="Acc #5 dùng chung cả 2 App (Cổng 9229)" type="button"><strong>ChatGPT 5</strong><small>Cổng 9229</small></button>
+                </div>
+                <span class="ui-hint" id="chatgpt-bar-summary-label">Tối đa 5 tài khoản • Dùng chung giữa App Viết &amp; App Render</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="set-row">
+            <div class="set-about">
+              <h2>Thư mục lưu trữ</h2>
+              <p>Chọn thư mục chứa kịch bản đầu vào và thư mục lưu Video MP4 hoàn chỉnh.</p>
+            </div>
+            <div class="set-body">
+              <div class="ui-field">
+                <label class="ui-label" for="adas-projects-dir-input">Folder Kịch Bản (Projects)</label>
+                <div class="set-line">
+                  <input class="ui-input" id="adas-projects-dir-input" placeholder="Đường dẫn thư mục dự án..." type="text" value=""/>
+                  <button class="ui-btn" id="btn-adas-pick-projects-dir" type="button">Chọn</button>
+                </div>
+              </div>
+              <div class="ui-field">
+                <label class="ui-label" for="adas-final-video-dir-input">Nơi chứa Video cuối (MP4)</label>
+                <div class="set-line">
+                  <input class="ui-input" id="adas-final-video-dir-input" placeholder="Đường dẫn nơi chứa Video MP4..." type="text" value=""/>
+                  <button class="ui-btn" id="btn-adas-pick-final-video-dir" type="button">Chọn</button>
+                  <button aria-label="Mở thư mục" class="ui-btn ui-ghost ui-icon" id="btn-adas-open-final-video-dir" type="button"><span class="material-symbols-outlined">folder_open</span></button>
+                </div>
+              </div>
+              <div class="set-checks">
+                <label class="ui-check"><input checked id="adas-use-ssd-staging" type="checkbox"/><span>Render siêu tốc trên ổ SSD rồi chuyển về ổ đích<small id="adas-ssd-staging-badge">SSD Cache: %LOCALAPPDATA%\Drama_Nhat_Studio\SSD_Render_Staging</small></span></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="set-row" id="card-res-fps-stock-voice">
+            <div class="set-about">
+              <h2>Chất lượng video</h2>
+              <p>Độ phân giải, tốc độ khung hình và watermark góc phải video Nhật.</p>
+            </div>
+            <div class="set-body">
+              <div class="ui-field">
+                <span class="ui-label">Độ phân giải</span>
+                <div class="ui-choices" id="resolution-grid">
+                  <button class="res-card select-btn ui-choice active" data-res="1920x1080" type="button"><strong>1080p</strong><small>1920 × 1080 Full HD</small><span class="hidden res-dot"></span></button>
+                  <button class="res-card select-btn ui-choice" data-res="2560x1440" type="button"><strong>2K</strong><small>2560 × 1440 Quad HD</small><span class="hidden res-dot"></span></button>
+                  <button class="res-card select-btn ui-choice" data-res="3840x2160" type="button"><strong>4K</strong><small>3840 × 2160 Ultra HD</small><span class="hidden res-dot"></span></button>
+                  <button class="res-card select-btn ui-choice" data-res="1280x720" type="button"><strong>720p</strong><small>1280 × 720 HD</small><span class="hidden res-dot"></span></button>
+                  <button class="res-card select-btn ui-choice" data-res="1080x1920" type="button"><strong>Video dọc</strong><small>1080 × 1920 Shorts</small><span class="hidden res-dot"></span></button>
+                </div>
+              </div>
+              <div class="ui-field">
+                <span class="ui-label">Tốc độ khung hình</span>
+                <div class="ui-choices" id="fps-pills">
+                  <button class="pill pill-btn ui-choice active" data-fps="24" type="button"><strong>24 FPS</strong><small>Mặc định Cinema</small></button>
+                  <button class="pill pill-btn ui-choice" data-fps="30" type="button"><strong>30 FPS</strong><small>Chuẩn Nhật</small></button>
+                  <button class="pill pill-btn ui-choice" data-fps="60" type="button"><strong>60 FPS</strong><small>Siêu mượt</small></button>
+                </div>
+              </div>
+              <div class="ui-field set-short">
+                <label class="ui-label" for="channel-name">Watermark kênh</label>
+                <input class="ui-input" id="channel-name" placeholder="." type="text" value="."/>
+              </div>
+            </div>
+          </section>
+
+          <section class="set-row">
+            <div class="set-about">
+              <h2>Công suất máy</h2>
+              <p>Có thể chuyển nhanh giữa 100% và 70% ở góc trên bên phải.</p>
+            </div>
+            <div class="set-body">
+              <div class="ui-choices ui-choices-wide">
+                <button class="perf-mode-card ui-choice active" data-perf-mode="full_100" type="button">
+                  <div><strong>🔥 1. Chạy Full 100%</strong><span class="hidden perf-dot"></span></div>
+                  <small>Tối đa 5 video song song • Ngưỡng 90% CPU/GPU</small>
+                </button>
+                <button class="perf-mode-card ui-choice" data-perf-mode="work_70" type="button">
+                  <div><strong>💼 2. Chạy 70% (Tối đa 3 luồng)</strong><span class="hidden perf-dot"></span></div>
+                  <small>Vừa chạy vừa làm việc khác mượt mà (&lt;70% CPU/GPU)</small>
+                </button>
+              </div>
+              <span class="ui-hint perf-mode-status-label">Đang chọn: 🔥 Chạy Full 100%</span>
+            </div>
+          </section>
+
+          <section class="set-row">
+            <div class="set-about">
+              <h2>Phiên bản &amp; Cập nhật</h2>
+              <p>Kiểm tra phiên bản phần mềm.</p>
+            </div>
+            <div class="set-body">
+              <div class="set-line">
+                <button class="ui-btn" id="btn-check-update-nav" type="button"><span class="material-symbols-outlined" id="icon-check-update-nav">sync</span><span id="text-check-update-nav">Kiểm tra cập nhật</span></button>
+                <button class="ui-btn ui-primary hidden" id="btn-apply-update-nav" type="button"><span class="material-symbols-outlined">system_update_alt</span><span id="btn-apply-update-nav-text">Cài bản mới</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 5: CHẨN ĐOÁN GPU & NHẬT KÝ (ĐỒNG BỘ 2 CỘT CHUẨN MEXICO) -->
+      <div class="tab-pane tab-split hidden flex w-full" id="tab-diagnostics" style="display: none;">
+        <div class="sx">
+          <section aria-label="Tình trạng máy" class="sx-create">
+            <div class="sx-form">
+              <div class="dx-metric">
+                <div class="ui-label-row"><span class="ui-label">Card đồ họa</span><strong id="gauge-gpu-pct">--</strong></div>
+                <div class="ui-meter"><span id="gauge-gpu-bar" style="width: 0%;"></span></div>
+                <p class="ui-hint"><span id="gauge-gpu-name">NVIDIA RTX GPU</span> · <span id="gauge-gpu-temp">--</span> · quạt <span id="telemetry-gpu-fan">--</span></p>
+                <svg class="hidden" viewBox="0 0 36 36"><path id="gauge-gpu-circle" d=""></path></svg>
+              </div>
+              <div class="dx-metric">
+                <div class="ui-label-row"><span class="ui-label">VRAM</span><strong id="gauge-vram-text">--</strong></div>
+                <div class="ui-meter"><span id="gauge-vram-bar" style="width: 0%;"></span></div>
+              </div>
+              <div class="dx-metric">
+                <div class="ui-label-row"><span class="ui-label">RAM</span><strong id="gauge-ram-pct">--</strong></div>
+                <div class="ui-meter"><span id="gauge-ram-bar" style="width: 0%;"></span></div>
+                <p class="ui-hint" id="gauge-ram-text">Đang đọc…</p>
+                <svg class="hidden" viewBox="0 0 36 36"><path id="gauge-ram-circle" d=""></path></svg>
+              </div>
+              <div class="dx-metric">
+                <div class="ui-label-row"><span class="ui-label">CPU</span><strong id="gauge-cpu-pct">--</strong></div>
+                <div class="ui-meter"><span id="gauge-cpu-bar" style="width: 0%;"></span></div>
+                <p class="ui-hint"><span id="gauge-cpu-threads">--</span> · <span id="gauge-cpu-name">Đang đọc…</span><span class="hidden" id="header-cpu-threads"></span></p>
+                <svg class="hidden" viewBox="0 0 36 36"><path id="gauge-cpu-circle" d=""></path></svg>
+              </div>
+              <div class="dx-metric">
+                <div class="ui-label-row"><span class="ui-label">Chrome ChatGPT Dùng Chung</span><strong id="gauge-cdp-count">0/5 ACTIVE</strong></div>
+                <div class="dx-ports" id="gauge-cdp-ports-status"><span>Port 9222, 9223, 9224, 9228, 9229</span></div>
+              </div>
+
+              <div class="dx-report" id="diagnostics-report-box">
+                <div class="ui-label-row"><h3>Kết quả kiểm tra</h3><span class="ui-hint" id="diag-pass-counter">SẴN SÀNG</span></div>
+                <div class="flex flex-wrap gap-1.5" id="diag-summary-badges"></div>
+                <div id="diag-details-list"></div>
+              </div>
+            </div>
+            <div class="sx-actions">
+              <button class="ui-btn ui-primary ui-lg" id="btn-run-diagnostics" type="button"><span class="material-symbols-outlined">fact_check</span>Chạy kiểm tra hệ thống</button>
+              <button class="ui-btn" id="btn-install-missing-libs" type="button"><span class="material-symbols-outlined">download</span>Cài thư viện còn thiếu</button>
+            </div>
+          </section>
+
+          <section aria-label="Nhật ký" class="sx-store dx-log">
+            <div class="sx-store-head">
+              <h2>Nhật ký <span id="log-line-count">0 dòng</span></h2>
+              <div class="sx-store-tools">
+                <button class="ui-btn" id="btn-quick-autoscroll" type="button"><span class="material-symbols-outlined">vertical_align_bottom</span><span id="lbl-autoscroll-state">Auto-scroll: ON</span></button>
+                <button class="ui-btn" id="btn-copy-logs" type="button"><span class="material-symbols-outlined">content_copy</span>Sao chép</button>
+                <div class="ui-menu-wrap">
+                  <button aria-expanded="false" aria-haspopup="true" aria-label="Thao tác khác với nhật ký" class="ui-btn ui-icon" data-ui-menu="log" title="Thao tác khác" type="button"><span class="material-symbols-outlined">more_horiz</span></button>
+                  <div class="ui-menu" hidden>
+                    <button id="btn-open-logs-folder" type="button"><span class="material-symbols-outlined">folder_open</span><span>Mở thư mục nhật ký</span></button>
+                    <hr>
+                    <button class="ui-menu-danger" id="btn-clear-logs" type="button"><span class="material-symbols-outlined">delete</span><span>Xóa toàn bộ nhật ký…</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="sx-filters" id="log-filter-pills">
+              <button class="log-filter-btn active" data-filter="" type="button">Tất cả</button>
+              <button class="log-filter-btn" data-filter="RENDER" type="button">FFmpeg Engine</button>
+              <button class="log-filter-btn" data-filter="VOICE" type="button">Voice AI (GPU)</button>
+              <button class="log-filter-btn" data-filter="ADAS" type="button">Kịch bản</button>
+              <button class="log-filter-btn" data-filter="ERROR" type="button">Lỗi &amp; cảnh báo</button>
+            </div>
+            <div class="dx-console" id="system-log-console" tabindex="0"></div>
+            <div class="dx-command">
+              <input class="ui-input" id="terminal-quick-input" placeholder="Nhập lệnh chẩn đoán (VD: nvidia-smi, test-directml, ffmpeg -hwaccels, check-cdp)..." type="text"/>
+              <button class="ui-btn" id="btn-terminal-exec" type="button">Chạy lệnh</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL 1: QUẢN LÝ KHO STOCK (Giữ nguyên toàn bộ ID & bổ sung btn-close-stock-modal) -->
+  <div class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" id="stock-modal">
+    <div class="bg-surface-container rounded-xl w-full max-w-4xl p-5 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto border border-surface-container-highest">
+      <div class="flex items-center justify-between pb-1 border-b border-surface-container-high">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary text-[22px]">folder_special</span>
+          <span class="font-headline-lg text-base text-primary font-bold">Thư Viện Kho Video Nền (Stock B-Roll Library)</span>
+        </div>
+        <button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-on-surface" id="btn-close-modal" type="button">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-1 bg-surface-container-low p-2.5 rounded border border-surface-container">
+        <label class="font-label-sm text-[10px] text-on-surface-variant uppercase font-semibold" for="modal-stook-dir-input">Đường dẫn thư mục Video Nền</label>
+        <div class="flex gap-1.5">
+          <input class="ui-input flex-1" id="modal-stook-dir-input" type="text" value=""/>
+          <button class="ui-btn" id="btn-modal-browse-stock-dir" type="button">Duyệt Folder</button>
+          <button class="ui-btn ui-primary" id="btn-apply-modal-stock-dir" type="button">Áp dụng</button>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1.5 bg-surface-container-lowest p-2.5 rounded border border-surface-container-high">
+        <div class="flex items-center justify-between">
+          <span class="font-label-sm text-xs text-secondary font-bold">Đồng Bộ Tránh Trùng Stock Qua Rentry Cloud Note</span>
+          <span class="font-label-sm text-[11px] text-primary-container font-mono" id="cloud-note-count-modal">Đã dùng: 0 video</span>
+        </div>
+        <div class="flex gap-1.5">
+          <input class="ui-input flex-1" id="cloud-note-link-modal" type="text" value=""/>
+          <button class="ui-btn" id="btn-sync-cloud-modal" type="button">Đồng bộ ngay</button>
+        </div>
+        <div class="flex justify-between font-label-sm text-[11px] text-outline">
+          <span id="cloud-note-url-text">Link hiện tại: --</span>
+          <span class="text-secondary font-mono" id="cloud-sync-msg">Sẵn sàng đồng bộ</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <div class="flex flex-col gap-1.5 bg-surface-container-low p-2.5 rounded border border-surface-container">
+          <span class="font-label-sm text-xs text-on-surface font-semibold">Tự động bù kho Stock (Pexels / Pixabay 720p)</span>
+          <p class="font-body-sm text-xs text-on-surface-variant">Tải ngầm các video thiên nhiên, mưa đêm Tokyo đạt chuẩn màu phim.</p>
+          <button class="ui-btn ui-primary mt-auto" id="btn-auto-replenish-modal" type="button">Bù đầy kho ngay</button>
+        </div>
+        <div class="flex flex-col gap-1.5 bg-surface-container-low p-2.5 rounded border border-surface-container">
+          <span class="font-label-sm text-xs text-on-surface font-semibold">Tải thêm từ YouTube Stock</span>
+          <div class="flex gap-1.5">
+            <input class="ui-input flex-1" id="yt-url" placeholder="Dán link YouTube No-Copyright..." type="text"/>
+            <button class="ui-btn" id="btn-yt-download" type="button">Tải 720p</button>
+          </div>
+          <span class="font-label-sm text-[11px] text-outline font-mono" id="yt-download-msg">Sẵn sàng tải nhanh đa luồng yt-dlp.</span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-label-md text-xs text-primary font-bold" id="modal-total-stocks">Danh sách 0 tệp video</span>
+          <div class="flex items-center gap-1.5">
+            <button class="ui-btn ui-danger" id="btn-cleanup-used-stocks" type="button">Dọn tệp đã dùng</button>
+            <button class="ui-btn" id="btn-rescan-stocks" type="button">Quét lại</button>
+          </div>
+        </div>
+        <div class="max-h-52 overflow-y-auto bg-surface-container-lowest rounded border border-surface-container-high">
+          <table class="w-full text-left font-label-sm text-xs">
+            <thead class="bg-surface-container-low text-on-surface-variant uppercase sticky top-0 border-b border-surface-container">
+              <tr><th class="p-2">#</th><th class="p-2">Tên Tệp</th><th class="p-2">Thời Lượng</th><th class="p-2">Độ Phân Giải</th><th class="p-2">Dung Lượng</th><th class="p-2">Số Lần Dùng</th><th class="p-2">Trạng Thái</th><th class="p-2">Thao Tác</th></tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container-high text-on-surface" id="stock-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <button class="hidden" id="btn-close-stock-modal" type="button"></button>
+      <button class="hidden" id="btn-force-yt-download" type="button"></button>
+      <button class="hidden" id="btn-diag-auto-install" type="button"></button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LICENSE MODAL -->
+  <div class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" id="license-modal">
+    <div class="bg-surface-container rounded-xl w-full max-w-md p-5 shadow-2xl flex flex-col gap-4 border border-surface-container-highest">
+      <div class="flex items-center justify-between border-b border-surface-container-high pb-2">
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-secondary text-[22px]">verified_user</span><span class="font-headline-lg text-base text-primary font-bold">Xác Thực Bản Quyền Máy Trạm</span></div>
+        <button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-on-surface" id="btn-close-license-modal" type="button"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <div class="bg-surface-container-lowest p-3 rounded flex flex-col gap-1 border border-surface-container-high">
+        <div class="flex items-center justify-between font-label-sm text-[11px]"><span class="text-on-surface-variant font-semibold">Mã Phần Cứng (HWID):</span><button class="text-secondary hover:underline font-bold" id="btn-copy-hwid" type="button">Copy HWID</button></div>
+        <div class="font-mono text-xs text-primary bg-surface-container-low p-2 rounded truncate select-all border border-surface-container" id="license-hwid-text">ĐANG TẢI...</div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-surface-container-low p-2 rounded border border-surface-container"><span class="text-[11px] text-on-surface-variant block">Trạng Thái</span><span class="text-xs text-primary-container font-bold" id="lic-modal-status">HỢP LỆ</span></div>
+        <div class="bg-surface-container-low p-2 rounded border border-surface-container"><span class="text-[11px] text-on-surface-variant block">Gói</span><span class="text-xs text-primary font-bold" id="lic-modal-plan">STUDIO VIP</span></div>
+        <div class="bg-surface-container-low p-2 rounded border border-surface-container"><span class="text-[11px] text-on-surface-variant block">Hạn Dùng</span><span class="text-xs text-secondary font-bold" id="lic-modal-expiry">365 Ngày</span></div>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <input class="ui-input" id="license-key-input" placeholder="Nhập key STUDIO-..." type="text"/>
+        <button class="ui-btn ui-primary" id="btn-activate-license" type="button">Kích Hoạt</button>
+        <span class="text-[11px] text-secondary font-mono" id="license-modal-msg"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CHI TIẾT DỰ ÁN -->
+  <div class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" id="adas-detail-modal">
+    <div class="bg-surface-container rounded-xl w-full max-w-4xl p-5 shadow-2xl flex flex-col gap-3 max-h-[90vh] border border-surface-container-highest">
+      <div class="flex items-center justify-between pb-1 border-b border-surface-container-high">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary text-[22px]">description</span>
+          <span class="font-headline-lg text-base text-primary font-bold" id="adas-detail-title">Hồ Sơ Toàn Diện Dự Án</span>
+          <span class="hidden" id="adas-detail-modal-title"></span>
+        </div>
+        <button class="p-1 rounded bg-surface-container-high hover:bg-surface-bright text-on-surface" id="btn-close-adas-detail-modal" type="button"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 bg-surface-container-lowest p-1 rounded border border-surface-container-high">
+        <button class="adas-view-tab active px-3 py-1 rounded bg-surface-container-high text-primary-container font-label-sm text-xs font-bold" data-tab="full_script" data-target="part_a" type="button">Kịch Bản Full</button>
+        <button class="adas-view-tab px-3 py-1 rounded hover:bg-surface-container text-on-surface font-label-sm text-xs" data-tab="seo_pack" data-target="seo" type="button">Bộ Thẻ SEO &amp; Title</button>
+        <button class="adas-view-tab px-3 py-1 rounded hover:bg-surface-container text-on-surface font-label-sm text-xs" data-tab="thumbnails" data-target="thumbnails" type="button">3 Ảnh Thumbnail</button>
+        <button class="adas-view-tab px-3 py-1 rounded hover:bg-surface-container text-on-surface font-label-sm text-xs" data-tab="outline" data-target="prompt" type="button">Ghi Chú / Dàn Ý</button>
+        <button class="adas-view-tab px-3 py-1 rounded hover:bg-surface-container text-on-surface font-label-sm text-xs" data-tab="audit_report" type="button">Kiểm Định</button>
+      </div>
+      <div class="flex-1 flex flex-col min-h-[300px] overflow-y-auto">
+        <div class="hidden p-2 bg-surface-container-lowest rounded border border-surface-container-high mb-2" id="adas-detail-thumbnails-view">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-label-sm text-xs text-secondary font-bold">Bộ 3 Ảnh Thumbnail 16:9</span>
+            <button class="ui-btn ui-primary" id="btn-adas-regenerate-thumbs" type="button">Tạo lại 3 Thumbnail</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2" id="adas-thumbnails-grid"></div>
+        </div>
+        <textarea class="ui-textarea flex-1 font-mono text-xs" id="adas-detail-textarea" readonly rows="12"></textarea>
+      </div>
+      <div class="flex items-center justify-between pt-1 border-t border-surface-container-high">
+        <span class="text-[11px] text-outline font-mono">Dữ liệu lưu tự động trong thư mục dự án</span>
+        <div class="flex items-center gap-2">
+          <button class="ui-btn" id="btn-adas-modal-srt-seo" type="button">SRT → ChatGPT SEO</button>
+          <button class="ui-btn" id="btn-adas-copy-detail" type="button">Sao chép</button>
+          <button class="ui-btn ui-primary" id="btn-adas-push-to-single" type="button">Render dự án này</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay chờ OTA ẩn để giữ đủ ID tương thích JS -->
+  <div class="hidden fixed inset-0 z-[99999] bg-black/85 items-center justify-center p-6" id="ota-full-reset-overlay">
+    <div class="text-center"><strong id="ota-reset-title"></strong><p id="ota-reset-sub"></p></div>
+  </div>
+
+  <script src="/static/channel_bridge.js" data-channel="nhat_drama"></script>
+  <script src="app.js?v=20261204_sync_mx"></script>
+</body>
+</html>

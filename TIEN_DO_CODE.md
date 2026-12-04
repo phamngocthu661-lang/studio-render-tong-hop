@@ -1,0 +1,66 @@
+# NHẬT KÝ TIẾN ĐỘ PHÁT TRIỂN — STUDIO RENDER GPU TỔNG HỢP (`D:\STUDIO_RENDER_TONG_HOP`)
+
+## Phiên bản V3.0.0-UNIFIED — 04/12/2026: Hợp Nhất 2 Pipeline Render (Nhật Drama + Ông Già Mexico) & Khóa Key Dùng Chung
+- **Kiến trúc hợp nhất 2 Pipeline Render tách biệt trên cổng `8899`:**
+  - Giao diện chủ [`frontend/index.html`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/index.html) & [`frontend/shell.js`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/shell.js) cho phép chọn trực tiếp **`🇯🇵 Key Nhật Drama (VOICEVOX / Omni)`** hoặc **`🇲🇽 Key Ông Già Mexico (4 Lớp + Nền Xanh)`**.
+  - **Engine Nhật Drama ([`channels/nhat_drama/`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/nhat_drama)):** giữ nguyên `VOICEVOX DirectML GPU Cluster` / `OmniVoice Nhật` (`nhat_drama.wav`, `Drama.wav`), hiệu ứng sao + drawbox + watermark + `.srt` Nhật (không cần ảnh nền xanh `9:16`).
+  - **Engine Ông Già Mexico ([`channels/padre_mx/`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/padre_mx)):** giữ nguyên `OmniVoice CUDA es-MX` (`04_mx_ong_gia_padre_implacable`), FFmpeg 4 lớp (`Stock + Kho_Green + DeepLabV3 9:16 + CapCut Karaoke .ASS`), xuất 5 file sạch ngoài bỏ `renders/`.
+  - **Bảo vệ VRAM & An toàn Web Local:** [`backend/server.py`](file:///D:/STUDIO_RENDER_TONG_HOP/backend/server.py) trang bị `UnifiedLocalRequestGuard` (loopback + Cookie `studio_session`), khóa GPU chéo 2 kênh (`HTTP 409` nếu kênh kia đang render, tự xả VRAM worker khi đổi kênh), và trỏ nút nhận kho 1-chạm sang [`D:\STUDIO_VIET_KICH_BAN`](file:///D:/STUDIO_VIET_KICH_BAN).
+- **Khóa Bảo Mật Key dùng chung (`shared/shared_license.py`):**
+  - Đồng bộ 100% với App Viết Kịch Bản qua [`shared/shared_license.py`](file:///D:/STUDIO_RENDER_TONG_HOP/shared/shared_license.py) và [`Quan_Ly_Cap_Key_Studio_Tong_Hop.exe`](file:///D:/STUDIO_ADMIN_KEYGEN/Quan_Ly_Cap_Key_Studio_Tong_Hop.exe). Chặn HTTP `403` mọi luồng render/import/preview khi chưa có Key mở khóa đúng kênh đang chọn.
+- **Kiểm định & Test đã chạy:**
+  - `node --check` trên `shell.js`, `channel_bridge.js`, `ui/nhat_drama/app.js`, `ui/padre_mx/app.js`: ĐẠT (`exit 0`).
+  - `pytest tests/test_unified_render.py` (Python `3.11.9` CUDA): **2/2 PASSED** (`10.62s`).
+  - `code_ontology_guard.py verify`: **`PASS`** (`149/149` file Python, 0 đứt gãy import).
+
+## Cập nhật V3.0.1 — 04/12/2026: Siết Khóa Cứng Màn Hình Bản Quyền & Chặn 100% API Chưa Có Key
+- **Frontend Hard Lock Gate ([`frontend/index.html`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/index.html) & [`frontend/shell.js`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/shell.js)):**
+  - Thêm màn hình khóa cứng `#channel-lock-gate.show` mặc định che toàn bộ vùng Render ngay khi tải trang; hai iframe kênh giữ `src="about:blank"` (`data-src="/ui/..."`) và chỉ tải UI khi kênh tương ứng đã mở khóa.
+  - Ẩn nút đóng & chặn `ESC` khi chưa có Key; tự động đồng bộ mở khóa ngay khi App Viết Kịch Bản kích hoạt `STUDIO-...` / `DRAMA-...` / `MEXICO-...`.
+- **Backend Dispatcher ([`backend/server.py`](file:///D:/STUDIO_RENDER_TONG_HOP/backend/server.py)):**
+  - Siết chặt `UnifiedRenderDispatcher`: chặn `HTTP 403` toàn bộ `/api/*` nghiệp vụ (bao gồm `open_browser`, `ideas/save`, `open-folder`, `stocks/*`, `render-scripts/app-viet-dirs`...) trừ `_PUBLIC_GET_PASSTHROUGH` (`/api/config`, `/api/hardware`) và `_PUBLIC_POST_PASSTHROUGH` (`heartbeat-alive`, `window-closed`), đồng thời đóng WebSocket nếu chưa kích hoạt Key.
+- **Kết quả kiểm thử V3.0.1:**
+  - `pytest tests/test_unified_render.py` (Python `3.11.9`): **2/2 PASSED** (`11.08s`).
+  - `code_ontology_guard.py verify`: **`PASS`** (`149/149` file Python).
+
+## Cập nhật V3.1.0 — 04/12/2026: Đồng Bộ Giao Diện Render Nhật Mẫu Sidebar Mexico & Dùng Chung 5 Nick ChatGPT (9222–9229)
+- **Đồng Bộ Giao Diện Render Nhật ([`frontend/ui/nhat_drama/index.html`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/nhat_drama/index.html), [`style.css`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/nhat_drama/style.css), [`app.js`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/nhat_drama/app.js)):**
+  - Chuyển sang bố cục Sidebar trái 5 tab chuẩn Mexico (`Nhận kịch bản`, `Dựng video`, `Giọng & Stock`, `Cài đặt`, `Chẩn đoán`), bảng màu `#0f1418` / `#161b20` / `#34c77b` và các nhóm thẻ `.sx` / `.sx-item` / `.set` / `.dx-*`, giữ thanh gọn 5 nút ChatGPT trên top bar.
+  - Bảo toàn đầy đủ tính năng đặc thù Nhật (`VOICEVOX DirectML` vs `OmniVoice CUDA`, 4 thanh trượt giọng đọc, Preview 5 lớp Star/DarkBand/Sub `#FFFF15`, `SRT -> ChatGPT SEO`, Auto Stock `720p`).
+- **Dùng Chung 5 Nick ChatGPT Giữa 2 App ([`shared/shared_chatgpt_profiles.py`](file:///D:/STUDIO_RENDER_TONG_HOP/shared/shared_chatgpt_profiles.py), [`channels/nhat_drama/backend/chatgpt_web_client.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/nhat_drama/backend/chatgpt_web_client.py), [`channels/padre_mx/backend/adas_script_engine.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/padre_mx/backend/adas_script_engine.py)):**
+  - Thống nhất 5 tài khoản `acc_1..acc_5` (`9222, 9223, 9224, 9228, 9229`) tại `D:\STUDIO_CHATGPT_PROFILES` với khóa bảo vệ tab liên tiến trình `SharedActiveTabMap`; cập nhật nhãn cổng `9222–9229` trong [`frontend/ui/padre_mx/index.html`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/padre_mx/index.html) & [`frontend/ui/padre_mx/app.js`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/padre_mx/app.js).
+- **Kết quả kiểm thử V3.1.0:**
+  - `node --check` cho `frontend/ui/nhat_drama/app.js` & `frontend/ui/padre_mx/app.js`: **PASS**.
+  - `pytest tests/test_unified_render.py`: **3/3 PASSED** (`10.38s`, Python `3.11.9`).
+  - `code_ontology_guard.py verify`: **`PASS`** (`150/150` file Python).
+
+## Cập nhật V3.1.1 — 04/12/2026: Bỏ Thanh ChatGPT Đầu Trang Render Nhật & Đưa Gọn Vào Tab Cài Đặt Giống Mexico
+- **Đồng bộ Bố Cục Đầu Trang & Cài Đặt ([`frontend/ui/nhat_drama/index.html`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/nhat_drama/index.html), [`style.css`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/nhat_drama/style.css), [`app.js`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/nhat_drama/app.js)):**
+  - Gỡ bỏ hoàn toàn thanh `.chatgpt-compact-bar` khỏi phần đầu trang Render Nhật để vùng header & workspace thoáng gọn đồng nhất với Render Mexico.
+  - Chuyển khối quản lý 5 tài khoản ChatGPT dùng chung (`Acc #1..5`, cổng `9222, 9223, 9224, 9228, 9229`, nút `Hiện/Ẩn Chrome`, `Dọn tab`, bộ đếm `0/5`) vào thẻ **Tài khoản AI (ChatGPT)** bên trong **Tab Cài đặt (`#tab-settings`)** theo đúng lưới `.acc-grid` / `.ui-acc` của Mexico, vẫn giữ nguyên tính năng `SRT → ChatGPT SEO`.
+- **Kết quả kiểm thử V3.1.1:**
+  - `node --check` cho `frontend/ui/nhat_drama/app.js`: **PASS**.
+  - `pytest tests/test_unified_render.py`: **3/3 PASSED** (`11.02s`, Python `3.11.9`).
+  - `code_ontology_guard.py verify`: **`PASS`** (`150/150` file Python).
+
+## Cập nhật V3.1.2 — 04/12/2026: Khóa Cứng Drama = VOICEVOX & Mexico = OmniVoice + Tự Động Chuyển GPU Theo Kênh
+- **Chuyển đổi Engine GPU Tự Động Theo Kênh ([`backend/server.py`](file:///D:/STUDIO_RENDER_TONG_HOP/backend/server.py)):**
+  - Bổ sung `_switch_gpu_voice_engine(target_ck)` dùng khóa `gpu_switch_lock`: khi chọn hoặc khởi động kênh `nhat_drama`, tự động giải phóng VRAM OmniVoice và khởi chạy `voicevox_gpu` (VOICEVOX DirectML); khi chọn hoặc khởi động `padre_mx`, tự động dừng các worker VOICEVOX và nạp `omnivoice_gpu` (OmniVoice CUDA).
+  - Bổ sung `voice_engine` vào kết quả `/api/studio/switch-channel` và `/api/studio/state`.
+- **Khóa Cứng Kênh Nhật Drama Dùng VOICEVOX ([`channels/nhat_drama/backend/voicevox_service.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/nhat_drama/backend/voicevox_service.py), [`pipeline.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/nhat_drama/backend/pipeline.py), [`server.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/nhat_drama/backend/server.py)):**
+  - Tách danh sách `VOICEVOX_PRESETS` cho API & UI Nhật, khóa `load_voice_config` / `save_voice_config` / `activate_gpu_voice_server` / `_synthesize_project_voice` luôn dùng `voicevox_gpu` và tự giải phóng VRAM OmniVoice nếu từng nạp; cập nhật nhãn fallback diagnostics trong [`channels/padre_mx/backend/server.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/padre_mx/backend/server.py).
+- **Ẩn Nút Chọn OmniVoice Khỏi UI Render Nhật ([`frontend/ui/nhat_drama/index.html`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/nhat_drama/index.html), [`app.js`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/ui/nhat_drama/app.js)):**
+  - Gỡ nút `#btn-gpu-server-2` (OmniVoice CUDA GPU) khỏi Tab `Giọng & Stock` của Nhật và lọc dropdown mẫu giọng chỉ hiển thị các preset VOICEVOX.
+- **Kết quả kiểm thử V3.1.2:**
+  - `node --check` cho `frontend/ui/nhat_drama/app.js`: **PASS**.
+  - `pytest tests/test_unified_render.py`: **4/4 PASSED** (`15.15s`, Python `3.11.9`).
+  - `code_ontology_guard.py verify`: **`PASS`** (`150/150` file Python).
+
+## Cập nhật V3.1.2-UNIFIED (OTA Sync) — 04/12/2026: Đồng Bộ GitHub Public & OTA Ký Ed25519 + Script Update Cả 2 App
+- **Hệ Thống OTA Ký Ed25519 Dùng Chung ([`shared/shared_ota.py`](file:///D:/STUDIO_RENDER_TONG_HOP/shared/shared_ota.py), [`version.json`](file:///D:/STUDIO_RENDER_TONG_HOP/version.json)):**
+  - Triển khai chung module OTA Ed25519 cho `D:\STUDIO_RENDER_TONG_HOP` (`phamngocthu661-lang/studio-render-tong-hop`), bảo vệ tuyệt đối `pretrained_models/`, `VOICEVOX_ENGINE/`, `bin/`, `assets/`, `Kho_Green/`, `Kho_Voice/`, `STOOK/`, `VIDEO XONG/`, `projects/`, `config/` và các junction/symlink.
+  - Chuyển [`channels/nhat_drama/backend/updater_service.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/nhat_drama/backend/updater_service.py), [`channels/padre_mx/backend/logger_service.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/padre_mx/backend/logger_service.py), và [`channels/padre_mx/backend/ota_security.py`](file:///D:/STUDIO_RENDER_TONG_HOP/channels/padre_mx/backend/ota_security.py) sang ủy quyền thống nhất qua `shared.shared_ota`, bảo toàn 100% Contract Lock.
+- **Nối API Host & Giao Diện ([`backend/server.py`](file:///D:/STUDIO_RENDER_TONG_HOP/backend/server.py), [`frontend/index.html`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/index.html), [`frontend/shell.js`](file:///D:/STUDIO_RENDER_TONG_HOP/frontend/shell.js), `frontend/ui/*/app.js`):**
+  - Hợp nhất `/api/update/status`, `/api/update/check`, `/api/update/apply` ở host_app + nút cập nhật trên topbar và sửa fallback GitHub URL sang `phamngocthu661-lang/studio-render-tong-hop`.
+- **Tự Động Cập Nhật & Bảo Mật GitHub ([`.gitignore`](file:///D:/STUDIO_RENDER_TONG_HOP/.gitignore), [`Cap_Nhat_Nhanh.bat`](file:///D:/STUDIO_RENDER_TONG_HOP/Cap_Nhat_Nhanh.bat), [`Cap_Nhat_Ca_2_App.bat`](file:///D:/STUDIO_RENDER_TONG_HOP/Cap_Nhat_Ca_2_App.bat)):**
+  - Tải & xác thực chữ ký cả 2 app trước khi dừng tiến trình (`8900`/`8899`), cài đặt an toàn và tự mở lại đồng thời cả 2 ứng dụng.

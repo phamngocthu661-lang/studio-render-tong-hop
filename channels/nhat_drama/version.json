@@ -1,0 +1,8 @@
+{
+  "version": "V1.0.11",
+  "build_number": 124,
+  "released_at": "2026-11-28 23:36:18",
+  "repo": "phamngocthu661-lang/drama-nhat-studio",
+  "branch": "main",
+  "changelog": "Quet bu toan bo video cu thieu SRT/Timestamps (khoi dong, OTA, Check Toan Bo) & tu khoi phuc SRT bang faster-whisper khi mat file goc"
+}
