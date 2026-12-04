@@ -12,6 +12,10 @@ channels/*/config.json
 channels/*/stook_config.json
 channels/*/storage_paths.json
 channels/*/voice_engine_config.json
+channels/*/settings.json
+channels/*/used_stock_links.json
+channels/*/used_stocks_history.json
+channels/*/custom_stock_links.txt
 channels/*/saved_ideas.json
 channels/*/deleted_ideas.json
 channels/*/lich_su_truyen/saved_ideas.json

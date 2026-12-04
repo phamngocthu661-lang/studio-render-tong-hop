@@ -326,3 +326,197 @@ def test_signed_ota_verification_protection_delegation_and_api(isolated_render_e
     monkeypatch.setattr("shared.shared_ota.is_chromium_ui_window_alive", lambda port=8899, ui_profile_hint="": True)
     assert c.post("/api/app/window-closed", headers={"X-Studio-Channel": "nhat_drama"}).status_code == 200
     assert c.post("/api/app/window-closed", headers={"X-Studio-Channel": "padre_mx"}).status_code == 200
+
+
+def test_stock_cloud_check_before_download_and_sync_on_use(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import importlib
+    import requests
+    from shared import shared_stock_links as ssl_mod
+
+    # 1. Kiểm tra chuẩn hóa URL & bảo vệ chống cụt /watch
+    assert ssl_mod.normalize_stock_url("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s") == "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    assert ssl_mod.normalize_stock_url("https://youtu.be/dQw4w9WgXcQ?si=abc") == "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+    assert ssl_mod.is_polluted_watch_url("https://www.youtube.com/watch") is True
+    assert ssl_mod.is_polluted_watch_url("https://www.youtube.com/watch?v=dQw4w9WgXcQ") is False
+    assert ssl_mod.extract_stock_id_from_url("https://www.pexels.com/video/forest-9988776/") == "PX_9988776"
+    assert ssl_mod.extract_stock_id_from_url("https://pixabay.com/videos/id-6655443/") == "PB_6655443"
+
+    # Không bao giờ nhầm URL watch mới khi danh sách cũ có YouTube ID khác
+    used_sample = {"AAAAAAAAAAA": {"id": "AAAAAAAAAAA", "url": "https://www.youtube.com/watch?v=AAAAAAAAAAA"}}
+    assert ssl_mod.check_id_or_url_used("BBBBBBBBBBB", "https://www.youtube.com/watch?v=BBBBBBBBBBB", used_sample) is False
+    assert ssl_mod.check_id_or_url_used("AAAAAAAAAAA", "https://youtu.be/AAAAAAAAAAA", used_sample) is True
+
+    # 2. Kênh Nhật Drama: mock Cloud Note Rentry hoàn toàn trên bộ nhớ
+    jp_mod = importlib.import_module("channels.nhat_drama.backend.stock_manager")
+    jp_root = tmp_path / "jp_stock_root"
+    (jp_root / "STOOK").mkdir(parents=True, exist_ok=True)
+    jp_cloud_store = {
+        "raw": (
+            "| `CLOUDJP0001` | https://www.youtube.com/watch?v=CLOUDJP0001 | Cloud JP Old | 2026-12-01 10:00:00 |\n"
+            "| `PX_990011` | https://videos.pexels.com/video-files/990011/990011-hd_1280_720_30fps.mp4 | Pexels Cloud | 2026-12-01 10:00:00 |\n"
+        ),
+        "posts": [],
+    }
+
+    class _FakeResp:
+        def __init__(self, status_code=200, text="", json_data=None):
+            self.status_code = status_code
+            self.text = text
+            self._json = json_data
+
+        def json(self):
+            return self._json
+
+    class _FakeSession:
+        def __init__(self):
+            self.headers = {}
+            self.cookies = {"csrftoken": "fake-csrf"}
+
+        def get(self, url, timeout=5, **kwargs):
+            return _FakeResp(200, "<html></html>")
+
+        def post(self, url, data=None, timeout=6, **kwargs):
+            jp_cloud_store["raw"] = (data or {}).get("text", jp_cloud_store["raw"])
+            jp_cloud_store["posts"].append({"url": url, "text": jp_cloud_store["raw"]})
+            return _FakeResp(200, '{"status": "200"}')
+
+    def _fake_req_get(url, **kwargs):
+        if "rentry.co/nhat-drama-stock-9f8a7b6c/raw" in url:
+            return _FakeResp(200, jp_cloud_store["raw"])
+        if "rentry.co/nhat-drama-stock-9f8a7b6c" in url:
+            return _FakeResp(200, jp_cloud_store["raw"])
+        return _FakeResp(404, "")
+
+    def _fake_req_post(url, **kwargs):
+        return _FakeResp(200, "OK")
+
+    monkeypatch.setattr(jp_mod, "check_internet_connection", lambda timeout=2.5: True)
+    monkeypatch.setattr(requests, "get", _fake_req_get)
+    monkeypatch.setattr(requests, "post", _fake_req_post)
+    monkeypatch.setattr(requests, "Session", _FakeSession)
+
+    jp_sm = jp_mod.StockManager(root_dir=jp_root)
+
+    # Giả sử chuẩn bị tải 1 link YouTube đã tồn tại trên Cloud Note -> Phải kéo Cloud & CHẶN trước khi gọi yt_dlp
+    import yt_dlp
+    monkeypatch.setattr(yt_dlp, "YoutubeDL", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("Không được gọi yt-dlp khi link đã có trên Cloud Note!")))
+
+    blk_jp = jp_sm.download_youtube_and_slice("https://www.youtube.com/watch?v=CLOUDJP0001")
+    assert blk_jp["success"] is False and blk_jp.get("already_exists") is True
+    assert jp_sm.is_yt_id_used("PX_990011") is True
+    assert jp_sm.is_yt_id_used(None, "https://videos.pexels.com/video-files/990011/990011-hd_1280_720_30fps.mp4?token=xyz") is True
+
+    # Kiểm tra search_unused_pexels_pixabay_clips kéo Cloud Note trước và lọc bỏ PX_990011 có trên Cloud
+    monkeypatch.setattr(jp_sm, "get_pexels_pixabay_keys", lambda: {"pexels_api_key": "pxk", "pixabay_api_key": ""})
+    def _fake_px_search(url, params=None, headers=None, timeout=8, **kwargs):
+        if "api.pexels.com/videos/search" in url:
+            return _FakeResp(200, json_data={
+                "videos": [
+                    {
+                        "id": 990011,
+                        "duration": 15,
+                        "video_files": [{"link": "https://videos.pexels.com/video-files/990011/990011-hd_1280_720_30fps.mp4", "width": 1280, "height": 720, "file_type": "video/mp4"}],
+                    },
+                    {
+                        "id": 990022,
+                        "duration": 18,
+                        "video_files": [{"link": "https://videos.pexels.com/video-files/990022/990022-hd_1280_720_30fps.mp4", "width": 1280, "height": 720, "file_type": "video/mp4"}],
+                    },
+                ]
+            })
+        return _fake_req_get(url, **kwargs)
+    monkeypatch.setattr(requests, "get", _fake_px_search)
+    px_cands = jp_sm.search_unused_pexels_pixabay_clips(count_needed=4, sync_cloud_first=True)
+    px_cand_ids = {c["id"] for c in px_cands}
+    assert "PX_990011" not in px_cand_ids and "PX_990022" in px_cand_ids
+
+    # Khi render dùng 1 file stock -> mark_as_used phải ghi link nguồn & đồng bộ NGAY lên Cloud Note (gộp chứ không xóa Cloud cũ)
+    jp_vid_dir = jp_sm.stook_dir / "YT_USEDJP00002"
+    jp_vid_dir.mkdir(parents=True, exist_ok=True)
+    jp_vid_file = jp_vid_dir / "stock_USEDJP00002_part01.mp4"
+    jp_vid_file.write_bytes(b"0" * 150_000)
+    monkeypatch.setattr(jp_mod, "get_video_duration", lambda fp: 600.0)
+    jp_sm.scan_and_update_inventory()
+    inv_jp = jp_sm.load_inventory()
+    first_jp_id = next(iter(inv_jp["items"].keys()))
+    assert jp_sm.mark_as_used(first_jp_id, "JP_PROJ_REAL") >= 1
+    assert "CLOUDJP0001" in jp_cloud_store["raw"]
+    assert "USEDJP00002" in jp_cloud_store["raw"]
+    assert len(jp_cloud_store["posts"]) >= 1
+
+    # 3. Kênh Mexico Ông Già: mock Rentry HTTP + cô lập config/used links hoàn toàn
+    mx_mod = importlib.import_module("channels.padre_mx.backend.stock_manager")
+    monkeypatch.setattr(mx_mod, "GLOBAL_USED_LINKS_FILE", str(tmp_path / "mx_global_used.json"))
+    monkeypatch.setattr(mx_mod, "STOOK_CONFIG_FILE", str(tmp_path / "mx_stook_cfg.json"))
+
+    mx_stook = tmp_path / "mx_STOOK"
+    mx_stook.mkdir(parents=True, exist_ok=True)
+    mx_cloud_state = {
+        "raw": "| 1 | `CLOUDMX0001` | 2026-12-01 09:00:00 | Old Cloud MX | https://www.youtube.com/watch?v=CLOUDMX0001 |\n",
+        "pushes": [],
+        "fail_rentry_get": False,
+    }
+
+    mx_sm = mx_mod.StockManager(stook_dir=str(mx_stook))
+    monkeypatch.setattr(mx_sm, "_probe_video_duration", lambda fp: 600.0)
+
+    def _mx_pull(slug, _orig=mx_sm._pull_from_rentry_detailed):
+        if mx_cloud_state["fail_rentry_get"]:
+            return ({"KV_ONLY_001": {"id": "KV_ONLY_001", "url": "https://www.youtube.com/watch?v=KV_ONLY_001", "title": "KV", "downloaded_at": "2026-12-01"}}, False)
+        pulled = {}
+        for ln in mx_cloud_state["raw"].splitlines():
+            if "`" in ln:
+                parts = [p.strip() for p in ln.strip("|").split("|")]
+                if len(parts) >= 5:
+                    vid = parts[1].strip("`").strip()
+                    pulled[vid] = {"id": vid, "downloaded_at": parts[2], "title": parts[3], "url": parts[4]}
+        return pulled, True
+
+    def _mx_push(slug, edit_code, markdown_text, used_ids=None):
+        mx_cloud_state["raw"] = markdown_text
+        mx_cloud_state["pushes"].append({"slug": slug, "count": len(used_ids or {}), "text": markdown_text})
+        return True
+
+    monkeypatch.setattr(mx_sm, "_pull_from_rentry_detailed", _mx_pull)
+    monkeypatch.setattr(mx_sm, "_push_to_rentry", _mx_push)
+    monkeypatch.setattr(mx_sm, "_run_ytdlp_with_Workarounds", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("Không được probe yt-dlp khi Cloud Note đã có link!")))
+
+    # Tải link đã có trên Cloud Note MX -> PHẢI kéo Cloud & chặn trước khi gọi yt-dlp!
+    blk_mx = mx_sm.download_youtube_and_slice("https://youtu.be/CLOUDMX0001")
+    assert blk_mx["success"] is False and blk_mx.get("already_exists") is True
+    assert mx_sm.is_yt_id_used("CLOUDMX0001", "https://www.youtube.com/watch?v=CLOUDMX0001") is True
+
+    # Ghi 1 link mới bằng record_used_yt_link -> PHẢI gộp CLOUDMX0001 vào rồi mới đẩy (tuyệt đối KHÔNG xóa mất CLOUDMX0001!)
+    mx_sm.record_used_yt_link("NEWMX000002", "https://www.youtube.com/watch?v=NEWMX000002", title="New MX Stock")
+    assert "CLOUDMX0001" in mx_cloud_state["raw"]
+    assert "NEWMX000002" in mx_cloud_state["raw"]
+
+    # Khi Rentry GET bị lỗi tạm thời (chỉ đọc được KV fallback, rentry_reachable=False) -> KHÔNG được ghi đè xóa mất link trên Rentry!
+    before_raw = mx_cloud_state["raw"]
+    before_pushes = len(mx_cloud_state["pushes"])
+    mx_cloud_state["fail_rentry_get"] = True
+    mx_sm.record_used_yt_link("LOCALONLY99", "https://www.youtube.com/watch?v=LOCALONLY99", title="Offline Rentry Test")
+    assert mx_cloud_state["raw"] == before_raw
+    assert len(mx_cloud_state["pushes"]) == before_pushes
+    mx_cloud_state["fail_rentry_get"] = False
+
+    # Khi render dùng file stock trên Mexico -> mark_as_used phải tự trích ID & đồng bộ gộp mọi link pending lên Rentry!
+    mx_used_file = mx_stook / "stock_USEDMX00003_part01.mp4"
+    mx_used_file.write_bytes(b"0" * 2_000_000)
+    mx_sm.scan_and_sync()
+    mx_sm.mark_as_used(mx_used_file.name, "MX_PROJ_TEST")
+    assert "CLOUDMX0001" in mx_cloud_state["raw"]
+    assert "NEWMX000002" in mx_cloud_state["raw"]
+    assert "LOCALONLY99" in mx_cloud_state["raw"]
+    assert "USEDMX00003" in mx_cloud_state["raw"]
+
+    # Khi Cloud Note MX chứa PX_888999 từ máy khác -> download_pexels_pixabay_stock_reel phải kéo Cloud & chặn trước khi tải!
+    mx_cloud_state["raw"] += "| 99 | `PX_888999` | 2026-12-01 10:00:00 | Pexels Cloud MX | https://videos.pexels.com/video-files/888999/888999.mp4 |\n"
+    monkeypatch.setattr(mx_sm, "_search_pexels_videos", lambda q, per_page=35, page=1: [
+        {"id": "PX_888999", "source": "Pexels", "duration": 20.0, "download_url": "https://videos.pexels.com/video-files/888999/888999.mp4?token=1", "page_url": "https://www.pexels.com/video/888999/", "title": "Dup PX"}
+    ])
+    monkeypatch.setattr(mx_sm, "_search_pixabay_videos", lambda q, per_page=35, page=1: [])
+    monkeypatch.setattr(mx_sm, "_search_pixabay_web_fallback", lambda q, page=1: [])
+    px_blk = mx_sm.download_pexels_pixabay_stock_reel(query="nature", target_minutes=1)
+    assert px_blk["success"] is False
+    assert mx_sm.is_yt_id_used("PX_888999", "https://videos.pexels.com/video-files/888999/888999.mp4?token=999") is True

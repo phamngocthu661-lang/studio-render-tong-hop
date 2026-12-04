@@ -1,6 +1,6 @@
 {
-  "version": "V3.1.4-UNIFIED",
-  "build_number": 314,
+  "version": "V3.1.5-UNIFIED",
+  "build_number": 315,
   "app": "STUDIO_RENDER_TONG_HOP",
   "channels": [
     "nhat_drama",
@@ -8,6 +8,6 @@
   ],
   "repo": "phamngocthu661-lang/studio-render-tong-hop",
   "branch": "main",
-  "released_at": "2026-12-04 21:09",
-  "changelog": "Sua portable launcher, shared_paths, sibling Writer dirs va test thuc te"
+  "released_at": "2026-12-04 21:51",
+  "changelog": "Bat buoc kiem tra Cloud Note truoc khi tai Stock va dong bo gop moi khi dung link/stock"
 }

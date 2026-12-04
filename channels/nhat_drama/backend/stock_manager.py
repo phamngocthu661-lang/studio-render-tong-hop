@@ -12,6 +12,20 @@ import urllib.request
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Callable
 
+_SHARED_ROOT = Path(__file__).resolve().parents[3]
+if str(_SHARED_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SHARED_ROOT))
+
+from shared.shared_stock_links import (  # noqa: E402
+    check_id_or_url_used,
+    extract_source_ids_from_stock_ref,
+    extract_stock_id_from_url as _shared_extract_stock_id_from_url,
+    extract_youtube_id as _shared_extract_youtube_id,
+    is_polluted_watch_url,
+    is_valid_stock_id as _shared_is_valid_stock_id,
+    normalize_stock_url,
+)
+
 if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -23,16 +37,7 @@ import re
 
 def extract_youtube_id(url: str) -> Optional[str]:
     """Trích xuất ID video YouTube từ các dạng URL khác nhau."""
-    patterns = [
-        r'(?:v=|\/|vi=)([0-9A-Za-z_-]{11})',
-        r'(?:embed\/|v\/|youtu.be\/)([0-9A-Za-z_-]{11})',
-        r'(?:shorts\/)([0-9A-Za-z_-]{11})'
-    ]
-    for pattern in patterns:
-        match = re.search(pattern, url)
-        if match:
-            return match.group(1)
-    return None
+    return _shared_extract_youtube_id(url)
 
 def check_internet_connection(timeout: float = 2.5) -> bool:
     """Kiểm tra nhanh kết nối mạng Internet tới YouTube (chỉ mất tối đa 2.5 giây)."""
@@ -468,34 +473,12 @@ class StockManager:
     @staticmethod
     def _is_valid_stock_id(vid_id: str) -> bool:
         """Kiểm tra mã ID video hợp lệ (PX_*, PB_* hoặc YouTube 11 ký tự), loại bỏ tên máy tính DESKTOP-* bị nhận nhầm."""
-        if not vid_id:
-            return False
-        s = str(vid_id).strip()
-        upper_s = s.upper()
-        if upper_s.startswith(("DESKTOP-", "LAPTOP-", "PC-", "WIN-", "WORKSTATION")):
-            return False
-        if re.match(r"^(?:PX|PB)_\d+$", s):
-            return True
-        if re.match(r"^[0-9A-Za-z_-]{11}$", s):
-            return True
-        return False
+        return _shared_is_valid_stock_id(vid_id)
 
     @staticmethod
     def _extract_stock_id_from_url(url: str) -> Optional[str]:
         """Trích xuất mã ID (PX_*, PB_* hoặc YouTube ID) từ URL bất kỳ."""
-        if not url:
-            return None
-        u = str(url).strip()
-        m_px = re.search(r"pexels\.com/video-files/(\d+)/", u)
-        if m_px:
-            return f"PX_{m_px.group(1)}"
-        m_pb = re.search(r"pixabay\.com/video/\d+/\d+/\d+/(\d+)_", u)
-        if m_pb:
-            return f"PB_{m_pb.group(1)}"
-        yt_id = extract_youtube_id(u)
-        if yt_id and not yt_id.upper().startswith(("DESKTOP-", "LAPTOP-", "PC-")):
-            return yt_id
-        return None
+        return _shared_extract_stock_id_from_url(url)
 
     def load_used_yt_links(self) -> Dict[str, Any]:
         """Đọc danh sách các link/ID YouTube, Pexels, Pixabay đã từng tải để chống tải trùng 100%."""
@@ -508,11 +491,15 @@ class StockManager:
                 if not lnk:
                     return
                 s_lnk = str(lnk).strip()
-                if not s_lnk or "watch?v=DESKTOP-" in s_lnk:
+                if not s_lnk or "watch?v=DESKTOP-" in s_lnk or is_polluted_watch_url(s_lnk):
                     return
                 if s_lnk not in seen_links_set:
                     seen_links_set.add(s_lnk)
                     all_links.append(s_lnk)
+                norm_lnk = normalize_stock_url(s_lnk)
+                if norm_lnk and not is_polluted_watch_url(norm_lnk) and norm_lnk not in seen_links_set:
+                    seen_links_set.add(norm_lnk)
+                    all_links.append(norm_lnk)
 
             for fpath in self._get_used_links_file_paths():
                 if fpath.exists():
@@ -585,10 +572,11 @@ class StockManager:
         parts_count: int,
         duration_hours: float,
         sync_cloud: bool = True,
+        sync_async: bool = False,
     ):
         """
-        Ghi nhận NGAY LẬP TỨC ID & Link YouTube/Pexels/Pixabay vừa tải vào used_stock_links.json,
-        stock_inventory.json và đẩy lên Cloud Note Online để chống tải trùng 100%.
+        Ghi nhận NGAY LẬP TỨC ID & Link YouTube/Pexels/Pixabay vừa tải/sử dụng vào used_stock_links.json,
+        stock_inventory.json và đẩy đồng bộ gộp lên Cloud Note Online để chống tải trùng 100%.
         """
         if not yt_id or not self._is_valid_stock_id(yt_id):
             return
@@ -599,26 +587,26 @@ class StockManager:
             all_links = data.setdefault("all_used_links", [])
 
             is_px_pb = str(yt_id).startswith(("PX_", "PB_"))
-            canonical_url = (url or "").strip() if is_px_pb else f"https://www.youtube.com/watch?v={yt_id}"
+            raw_u = str(url or "").strip()
+            canonical_url = normalize_stock_url(raw_u) if is_px_pb else f"https://www.youtube.com/watch?v={yt_id}"
             now_str = time.strftime("%Y-%m-%d %H:%M:%S")
 
+            prev_entry = used_ids.get(yt_id) if isinstance(used_ids.get(yt_id), dict) else {}
             used_ids[yt_id] = {
+                **prev_entry,
                 "id": yt_id,
-                "url": canonical_url,
-                "title": title,
+                "url": canonical_url or prev_entry.get("url", ""),
+                "title": title or prev_entry.get("title", ""),
                 "duration_hours": round(float(duration_hours), 2),
-                "folder": str(folder),
+                "folder": str(folder) or prev_entry.get("folder", ""),
                 "segments_count": int(parts_count),
                 "status": "completed",
-                "added_at": now_str,
+                "added_at": prev_entry.get("added_at") or now_str,
+                "updated_at": now_str,
             }
-            if canonical_url and canonical_url not in all_links:
-                all_links.append(canonical_url)
-            if url and url not in all_links:
-                all_links.append(url)
-            base_url = (url or "").split("?")[0].strip()
-            if base_url and base_url not in all_links:
-                all_links.append(base_url)
+            for cand_u in (canonical_url, raw_u, normalize_stock_url(raw_u)):
+                if cand_u and not is_polluted_watch_url(cand_u) and cand_u not in all_links:
+                    all_links.append(cand_u)
 
             data["updated_at"] = now_str
 
@@ -635,8 +623,8 @@ class StockManager:
                 inv_data = self.load_inventory()
                 sources = inv_data.setdefault("imported_sources", {})
                 sources[yt_id] = {
-                    "url": canonical_url or url,
-                    "title": title,
+                    "url": canonical_url or raw_u,
+                    "title": title or prev_entry.get("title", ""),
                     "folder": str(folder),
                     "parts_count": int(parts_count),
                     "downloaded_at": now_str,
@@ -645,16 +633,19 @@ class StockManager:
             except Exception:
                 pass
 
-        print(f"[StockManager] 🔒 Đã khóa & cập nhật ngay link vừa tải vào Sổ Cái chống trùng: [{yt_id}] {canonical_url or url}")
+        print(f"[StockManager] 🔒 Đã khóa & cập nhật ngay link vào Sổ Cái chống trùng: [{yt_id}] {canonical_url or raw_u}")
 
-        # Tự động đẩy ngay link vừa tải lên File Note Online chung (chạy ngầm để không bao giờ gây treo tiến trình)
+        # Đồng bộ gộp lên Cloud Note Online (mặc định đồng bộ trực tiếp để đảm bảo ghi xong trước khi kết thúc)
         if sync_cloud:
             try:
-                threading.Thread(
-                    target=self.sync_cloud_used_links,
-                    kwargs={"push_updates": True, "force_push": True},
-                    daemon=True,
-                ).start()
+                if sync_async:
+                    threading.Thread(
+                        target=self.sync_cloud_used_links,
+                        kwargs={"push_updates": True, "force_push": False},
+                        daemon=True,
+                    ).start()
+                else:
+                    self.sync_cloud_used_links(push_updates=True, force_push=False)
             except Exception as e:
                 print(f"[StockManager] Lưu ý khi đồng bộ Cloud Note: {e}")
 
@@ -720,10 +711,12 @@ class StockManager:
             }
 
         # 1. Đọc danh sách ID & Link từ trang Note Online (Ưu tiên bản /raw Markdown chuẩn xác, fallback bản HTML)
+        rentry_fetched = False
         for read_url in (f"{note_url}/raw", note_url):
             try:
                 r_page = requests.get(read_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=4)
                 if r_page.status_code == 200 and r_page.text:
+                    rentry_fetched = True
                     txt = r_page.text
                     # Quét các dòng bảng Markdown: | `ID` | URL | Title | Time |
                     for row_m in re.finditer(
@@ -784,7 +777,7 @@ class StockManager:
                 elif c_url and not used_ids[cid].get("url"):
                     used_ids[cid]["url"] = c_url
                     updated_urls_from_cloud += 1
-                if c_url and c_url not in all_links:
+                if c_url and not is_polluted_watch_url(c_url) and c_url not in all_links:
                     all_links.append(c_url)
 
             if new_from_cloud > 0 or updated_urls_from_cloud > 0:
@@ -800,9 +793,9 @@ class StockManager:
             snapshot_used_ids = dict(used_ids)
 
         # 4. Nếu máy hiện tại có ID/Link mới chưa có trên Cloud Note -> Đẩy ngay lên Note Online & Cloud KV
-        local_only_ids = set(snapshot_used_ids.keys()) - set(cloud_discovered.keys())
+        local_only_ids = {k for k in snapshot_used_ids.keys() if self._is_valid_stock_id(k)} - set(cloud_discovered.keys())
         pushed_to_cloud = False
-        if push_updates and (local_only_ids or force_push):
+        if push_updates and (local_only_ids or force_push) and (rentry_fetched or force_push or not cloud_discovered):
             machine_name = os.environ.get("COMPUTERNAME", "PC-STUDIO")
             lines = [
                 "# 🎬 SỔ CÁI ĐỒNG BỘ VIDEO STOCK ĐA MÁY — DRAMA NHẬT STUDIO",
@@ -868,33 +861,18 @@ class StockManager:
         }
 
     def is_yt_id_used(self, yt_id: Optional[str], url: Optional[str] = None) -> bool:
-        """Kiểm tra chặt chẽ cả Mã ID (YT/PX/PB) lẫn Link URL gốc xem đã từng tải hay chưa."""
+        """Kiểm tra chặt chẽ cả Mã ID (YT/PX/PB) lẫn Link URL gốc đã chuẩn hóa xem đã từng tải hay chưa."""
         links_data = self.load_used_yt_links()
         used_ids = links_data.get("used_video_ids", {})
         all_links = links_data.get("all_used_links", [])
-
-        if yt_id:
-            clean_id = str(yt_id).strip()
-            if clean_id in used_ids:
-                return True
-            inv_data = self.load_inventory()
-            if clean_id in inv_data.get("imported_sources", {}):
-                return True
-
-        if url:
-            clean_url = str(url).strip()
-            base_url = clean_url.split("?")[0].strip()
-            if clean_url in all_links or (base_url and base_url in all_links):
-                return True
-            ext_id = self._extract_stock_id_from_url(clean_url)
-            if ext_id and ext_id in used_ids:
-                return True
-            for info in used_ids.values():
-                if isinstance(info, dict):
-                    u_saved = str(info.get("url") or "").strip()
-                    if u_saved and (u_saved == clean_url or u_saved.split("?")[0].strip() == base_url):
-                        return True
-        return False
+        inv_data = self.load_inventory()
+        return check_id_or_url_used(
+            yt_id=yt_id,
+            url=url,
+            used_ids=used_ids,
+            all_links=all_links,
+            imported_sources=inv_data.get("imported_sources", {}),
+        )
 
     def set_stook_dir(self, new_dir: str) -> Dict[str, Any]:
         p = Path(new_dir)
@@ -1158,11 +1136,12 @@ class StockManager:
 
         return None
 
-    def mark_as_used(self, stock_id_or_path: str, project_name: str) -> int:
+    def mark_as_used(self, stock_id_or_path: str, project_name: str, sync_cloud: bool = True) -> int:
         """
         Đánh dấu đã dùng thêm 1 lượt.
         - Nếu mới dùng 1/2 lần: Vẫn giữ trạng thái 'available' cho Lần 2 (Lật + Zoom 110%).
         - Nếu đã dùng đủ 2/2 lần: Khóa vĩnh viễn ('used').
+        - Mỗi lần sử dụng stock đều trích xuất link nguồn & đồng bộ lên Cloud Note.
         Trả về tổng số lần đã dùng (usage_count mới).
         """
         data = self.load_inventory()
@@ -1218,6 +1197,36 @@ class StockManager:
         used_items[lookup_key] = hist_entry
 
         self.save_used_history(history)
+
+        # Mỗi lần sử dụng stock -> đảm bảo ghi nhận link nguồn & đồng bộ lên Cloud Note
+        try:
+            links_data = self.load_used_yt_links()
+            used_map = links_data.get("used_video_ids", {})
+            src_ids = extract_source_ids_from_stock_ref(
+                stock_id_or_path,
+                item_meta=target_item,
+                used_video_ids=used_map,
+                imported_sources=data.get("imported_sources", {}),
+            )
+            dur_h = round(float((target_item or {}).get("duration", 0.0) or 0.0) / 3600.0, 2)
+            folder_hint = Path((target_item or {}).get("abs_path") or "").parent.name if target_item else ""
+            for sid in src_ids:
+                if sid not in used_map:
+                    default_u = "" if str(sid).startswith(("PX_", "PB_")) else f"https://www.youtube.com/watch?v={sid}"
+                    self.record_used_yt_link(
+                        yt_id=sid,
+                        url=default_u,
+                        title=f"Used Stock ({project_name})",
+                        folder=folder_hint or f"YT_{sid}",
+                        parts_count=1,
+                        duration_hours=dur_h,
+                        sync_cloud=False,
+                    )
+            if sync_cloud:
+                self.sync_cloud_used_links(push_updates=True, force_push=False)
+        except Exception as e:
+            print(f"[StockManager] Lưu ý khi đồng bộ Cloud Note sau khi dùng stock: {e}")
+
         if new_count >= self.MAX_STOCK_USAGES:
             print(f"[StockManager] 🔒 ĐÃ KHÓA VĨNH VIỄN STOCK (Đủ {new_count}/{self.MAX_STOCK_USAGES} lần): {lookup_key} (Dự án: {project_name})")
         else:
@@ -1350,21 +1359,22 @@ class StockManager:
         except Exception:
             pass
 
-        yt_id = extract_youtube_id(url)
+        yt_id = self._extract_stock_id_from_url(url) or extract_youtube_id(url)
         data = self.load_inventory()
         sources = data.setdefault("imported_sources", {})
 
-        # So sánh kiểm tra xem video YouTube này đã từng tải trong lịch sử hoặc trong kho chưa
-        if yt_id and not force and self.is_yt_id_used(yt_id):
-            existing = sources.get(yt_id) or self.load_used_yt_links().get("used_video_ids", {}).get(yt_id, {})
-            folder_str = existing.get("folder", f"YT_{yt_id}")
+        # So sánh kiểm tra chặt chẽ cả ID lẫn URL trên Cloud Note & Kho cục bộ trước khi tải
+        if not force and self.is_yt_id_used(yt_id, url):
+            used_map = self.load_used_yt_links().get("used_video_ids", {})
+            existing = sources.get(yt_id or "", {}) or used_map.get(yt_id or "", {})
+            folder_str = existing.get("folder", f"YT_{yt_id or 'USED'}")
             return {
                 "success": False,
                 "already_exists": True,
                 "title": existing.get("title", ""),
                 "parts_count": existing.get("parts_count", existing.get("segments_count", 0)),
                 "folder": str(folder_str),
-                "error": f"Video YouTube ({yt_id}) đã từng được tải trước đó ('{existing.get('title', folder_str)}'). Hệ thống tự động chặn tải lại để chống trùng 100%!"
+                "error": f"Video Stock ({yt_id or url}) đã có trên Sổ Cái / Cloud Note ('{existing.get('title', folder_str)}'). Hệ thống tự động chặn tải lại để chống trùng 100%!"
             }
 
         if not check_internet_connection():
@@ -1407,6 +1417,7 @@ class StockManager:
             vid_dur = 0.0
             title = clean_name
             last_dl_err = None
+            already_dup_resp = None
 
             for attempt_idx in range(2):
                 force_cookie = attempt_idx > 0
@@ -1421,6 +1432,21 @@ class StockManager:
                         pre_info = ydl_info.extract_info(url, download=False)
                         vid_dur = float(pre_info.get("duration") or 0)
                         title = pre_info.get("title", clean_name)
+                        resolved_id = pre_info.get("id") or yt_id
+                        resolved_url = pre_info.get("webpage_url") or url
+                        if resolved_id:
+                            yt_id = resolved_id
+                        if not force and self.is_yt_id_used(resolved_id, resolved_url):
+                            already_dup_resp = {
+                                "success": False,
+                                "already_exists": True,
+                                "title": title,
+                                "parts_count": 0,
+                                "folder": f"YT_{resolved_id or 'USED'}",
+                                "error": f"Video Stock ({resolved_id or resolved_url}) đã có trên Sổ Cái / Cloud Note. Hệ thống tự động chặn tải lại để chống trùng 100%!",
+                            }
+                            last_dl_err = None
+                            break
 
                     ydl_opts = self._build_agent_reach_ytdlp_opts(
                         base_dl_opts,
@@ -1449,6 +1475,9 @@ class StockManager:
                         slice_minutes=slice_minutes,
                         target_parts=min(24, fb_parts),
                     )
+
+            if already_dup_resp is not None:
+                return already_dup_resp
 
             if last_dl_err is not None:
                 raise last_dl_err
@@ -2017,13 +2046,9 @@ class StockManager:
             }
 
         try:
-            threading.Thread(
-                target=self.sync_cloud_used_links,
-                kwargs={"push_updates": True, "force_push": True},
-                daemon=True,
-            ).start()
-        except Exception:
-            pass
+            self.sync_cloud_used_links(push_updates=True, force_push=False)
+        except Exception as e:
+            print(f"[StockManager] Lưu ý đồng bộ Cloud Note sau khi tải Pexels/Pixabay: {e}")
 
         self.scan_and_update_inventory()
 
@@ -2089,7 +2114,11 @@ class StockManager:
                 "target_hours": target_hours,
                 "stocks": st
             }
-        print(f"[StockManager] ⚡ Kho Stock hiện có {current_hours:.2f}h / {target_hours:.1f}h (Thiếu {missing_hours:.2f}h). Bắt đầu tự động tải bù video 720p/1080p từ Pexels & Pixabay API CDN...")
+        print(f"[StockManager] ⚡ Kho Stock hiện có {current_hours:.2f}h / {target_hours:.1f}h (Thiếu {missing_hours:.2f}h). Đang kiểm tra Cloud Note & chuẩn bị tải bù video 720p/1080p từ Pexels & Pixabay API CDN...")
+        try:
+            self.sync_cloud_used_links(push_updates=True, force_push=False)
+        except Exception:
+            pass
         if progress_callback:
             progress_callback(5.0, f"Kho hiện có {current_hours:.1f}h / {target_hours:.1f}h (Thiếu {missing_hours:.1f}h). Đang tải video Stock 720p/1080p từ Pexels & Pixabay API...")
 
